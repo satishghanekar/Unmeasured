@@ -14,6 +14,10 @@ import type {
   RecipeSummary,
   StoredTranslation,
   VaultSummary,
+  AccountDeletionResult,
+  PublicShare,
+  ShareSettings,
+  ShareState,
 } from './types';
 import type { RecipeDraft } from '../schemas/draft';
 import type { UiLang } from '../i18n';
@@ -45,4 +49,13 @@ export interface VaultRepo {
   /** Worker: best-effort romanization of a just-published non-English revision. */
   romanizeRevision(recipeId: string, revision: number): Promise<void>;
   fetchMedia(mediaId: string): Promise<Blob>;
+
+  // Phase 4: sharing and account safety
+  manageShareLink(recipeId: string, action: 'create' | 'revoke' | 'update_settings', settings?: Partial<ShareSettings>): Promise<ShareState>;
+  /** Anonymous: null when the link is revoked, unknown or the recipe isn't published. */
+  readPublicShare(token: string): Promise<PublicShare | null>;
+  /** Anonymous audio for a share link that includes audio. */
+  fetchSharedMedia(token: string, mediaId: string): Promise<Blob>;
+  transferOwnership(vaultId: string, newOwnerId: string): Promise<void>;
+  requestAccountDeletion(confirmVaultDeletion: boolean): Promise<AccountDeletionResult>;
 }

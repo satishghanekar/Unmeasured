@@ -82,6 +82,8 @@ export interface RecipeDetail {
   draft: RecipeDraft | null;
   published: PublishedRevision | null;
   media: RecipeMediaInfo[];
+  /** Share link state; only owners and contributors can see it. */
+  share?: ShareState | null;
 }
 
 export type DraftWriteResult = { ok: true; draft_version: number } | { ok: false; draft_version: number; draft: RecipeDraft };
@@ -93,3 +95,41 @@ export interface StoredTranslation {
   source_revision_number: number;
   payload: TranslationPayload & { numeric_mismatches?: string[] };
 }
+
+// ---------------------------------------------------------------------------
+// Phase 4: sharing, account safety
+// ---------------------------------------------------------------------------
+export interface ShareSettings {
+  include_story: boolean;
+  include_allergens: boolean;
+  include_audio: boolean;
+}
+
+export interface ShareState {
+  share_token: string | null;
+  share_settings_json: ShareSettings;
+}
+
+/** What read_public_share returns: a sanitized published revision. */
+export interface PublicShare {
+  title: string;
+  cook_name: string | null;
+  original_languages: string[];
+  servings_display: string | null;
+  equipment: string[];
+  ingredients: RecipeDraft['ingredients'];
+  steps: (Omit<RecipeDraft['steps'][number], 'audio_media_id' | 'audio_start_sec' | 'audio_end_sec'> & {
+    audio_media_id?: string | null;
+    audio_start_sec?: number | null;
+    audio_end_sec?: number | null;
+  })[];
+  revision_number: number;
+  story_summary?: string | null;
+  allergen_review_status?: 'pending' | 'confirmed';
+  confirmed_allergens?: string[];
+  audio_media_ids?: string[];
+}
+
+export type AccountDeletionResult =
+  | { ok: true; vault_deletion_scheduled_for: string }
+  | { ok: false; code: 'OWNERSHIP_TRANSFER_REQUIRED'; vaults: { vault_id: string; name: string; members: number }[] };

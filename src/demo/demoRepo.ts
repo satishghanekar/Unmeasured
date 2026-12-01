@@ -4,7 +4,7 @@
  */
 import type { Role } from '../auth/permissions';
 import type { VaultRepo } from '../data/repo';
-import type { AiJob, Member, RecipeSummary, StoredTranslation, VaultSummary } from '../data/types';
+import type { AiJob, Member, PublicShare, RecipeSummary, ShareState, StoredTranslation, VaultSummary } from '../data/types';
 import { lookupTerm, termIn } from '../i18n/glossary';
 import { fieldHash } from '../lib/pgJson';
 import type { RecipeDraft } from '../schemas/draft';
@@ -115,6 +115,7 @@ const JOBS: AiJob[] = [{ id: 'j1', recipe_id: 'r-pesarattu', recipe_title: 'р░кр
 
 // Full recipe bodies for the Review and Recipe pages (Phase 3).
 interface DemoDetail {
+  share?: ShareState;
   draft_version: number;
   draft: RecipeDraft | null;
   revisions: Map<number, RecipeDraft>;
@@ -288,6 +289,7 @@ export function createDemoRepo(): VaultRepo {
         draft: d.draft ? structuredClone(d.draft) : null,
         published: snap ? { revision_number: r.current_revision, snapshot: structuredClone(snap), original_romanized: null } : null,
         media: [],
+        share: getDemoRole() === 'learner' ? null : (d.share ?? { share_token: null, share_settings_json: { include_story: false, include_allergens: true, include_audio: false } }),
       };
     },
     async saveDraft(id, expected, draft) {
@@ -346,6 +348,59 @@ export function createDemoRepo(): VaultRepo {
     async romanizeRevision() {},
     async fetchMedia() {
       throw new Error('No media in demo mode');
+    },
+
+    async manageShareLink(id, action, settings) {
+      await wait(80);
+      if (getDemoRole() === 'learner') throw new Error('UNAUTHORIZED: learners cannot share');
+      const r = RECIPES.find((x) => x.id === id)!;
+      const d = detailFor(id);
+      const cur = d.share ?? { share_token: null, share_settings_json: { include_story: false, include_allergens: true, include_audio: false } };
+      const share_settings_json = { ...cur.share_settings_json, ...settings };
+      if (action === 'create' && r.current_revision < 1) throw new Error('VALIDATION_FAILED: publish the recipe before sharing it');
+      const share_token = action === 'create' ? crypto.randomUUID() : action === 'revoke' ? null : cur.share_token;
+      d.share = { share_token, share_settings_json };
+      return structuredClone(d.share);
+    },
+    async readPublicShare(token) {
+      await wait(60);
+      for (const [id, d] of DETAILS) {
+        if (!d.share?.share_token || d.share.share_token !== token) continue;
+        const r = RECIPES.find((x) => x.id === id);
+        const snap = r && d.revisions.get(r.current_revision);
+        if (!r || !snap || r.lifecycle_status !== 'published') return null;
+        const st = d.share.share_settings_json;
+        const out: PublicShare = {
+          title: snap.title,
+          cook_name: r.cook_name,
+          original_languages: r.original_languages,
+          servings_display: snap.servings_display,
+          equipment: snap.equipment,
+          ingredients: snap.ingredients,
+          steps: snap.steps.map(({ audio_media_id, audio_start_sec, audio_end_sec, ...rest }) => (st.include_audio ? { ...rest, audio_media_id, audio_start_sec, audio_end_sec } : rest)),
+          revision_number: r.current_revision,
+        };
+        if (st.include_story) out.story_summary = snap.story_summary;
+        if (st.include_allergens) Object.assign(out, { allergen_review_status: snap.allergen_review_status, confirmed_allergens: snap.confirmed_allergens });
+        return out;
+      }
+      return null;
+    },
+    async fetchSharedMedia() {
+      throw new Error('No media in demo mode');
+    },
+    async transferOwnership(_vaultId, newOwnerId) {
+      await wait(120);
+      const target = members.find((m) => m.user_id === newOwnerId);
+      if (!target) throw new Error('VALIDATION_FAILED: new owner must already be a member');
+      target.role = 'owner';
+    },
+    async requestAccountDeletion(confirm) {
+      await wait(120);
+      const shared = getDemoRole() === 'owner' && members.filter((m) => m.user_id !== DEMO_USER_ID && m.role !== 'owner').length > 0
+        && !members.some((m) => m.user_id !== DEMO_USER_ID && m.role === 'owner');
+      if (shared && !confirm) return { ok: false, code: 'OWNERSHIP_TRANSFER_REQUIRED', vaults: [{ vault_id: DEMO_VAULT_ID, name: "Aaji's Kitchen", members: members.length }] };
+      return { ok: true, vault_deletion_scheduled_for: new Date(Date.now() + 14 * 86_400_000).toISOString() };
     },
   };
 }

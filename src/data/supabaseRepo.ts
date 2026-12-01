@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { apiFetch } from '../lib/api';
 import type { VaultRepo } from './repo';
-import type { AiJob, AllergenReviewStatus, Member, RecipeDetail, RecipeMediaInfo, RecipeSummary, StoredTranslation, VaultSummary } from './types';
+import type { AiJob, AllergenReviewStatus, Member, RecipeDetail, RecipeMediaInfo, RecipeSummary, ShareState, StoredTranslation, VaultSummary, AccountDeletionResult, PublicShare } from './types';
 import type { RecipeDraft } from '../schemas/draft';
 import { ApiError } from '../lib/api';
 import { config } from '../lib/config';
@@ -133,7 +133,7 @@ export function createSupabaseRepo(sb: SupabaseClient): VaultRepo {
       const res = await sb
         .from('recipes')
         .select(
-          'id, vault_id, title, cook_name, original_languages, lifecycle_status, current_revision, draft_version, working_draft_json, ' +
+          'id, vault_id, title, cook_name, original_languages, lifecycle_status, current_revision, draft_version, working_draft_json, share_token, share_settings_json, ' +
             'recipe_revisions(revision_number, snapshot_json, original_romanized_json), ' +
             'recipe_media(id, media_type, mime_type, segment_index, duration_sec)',
         )
@@ -148,9 +148,14 @@ export function createSupabaseRepo(sb: SupabaseClient): VaultRepo {
         | null;
       if (!row) return null;
       const rev = row.recipe_revisions.find((r) => r.revision_number === row.current_revision);
-      const { working_draft_json, recipe_revisions: _revs, recipe_media, ...rest } = row;
+      const { working_draft_json, recipe_revisions: _revs, recipe_media, share_token, share_settings_json, ...rest } = row as typeof row & {
+        share_token?: string | null;
+        share_settings_json?: ShareState['share_settings_json'];
+      };
       return {
         ...rest,
+        // Learners can't read share_token (column grant); the select above then simply omits it.
+        share: share_settings_json ? { share_token: share_token ?? null, share_settings_json } : null,
         draft: working_draft_json,
         published: rev ? { revision_number: rev.revision_number, snapshot: rev.snapshot_json, original_romanized: rev.original_romanized_json } : null,
         media: [...recipe_media].sort((a, b) => (a.segment_index ?? 0) - (b.segment_index ?? 0)),
@@ -212,6 +217,26 @@ export function createSupabaseRepo(sb: SupabaseClient): VaultRepo {
       const res = await fetch(`${config.workerApiUrl}/api/media/${mediaId}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
       if (!res.ok) throw new ApiError(res.status, 'NOT_FOUND', res.statusText);
       return res.blob();
+    },
+
+    async manageShareLink(recipeId, action, settings) {
+      return unwrap(await sb.rpc('manage_share_link', { p_recipe_id: recipeId, p_action: action, p_settings_json: settings ?? null })) as ShareState;
+    },
+    async readPublicShare(token) {
+      const r = await sb.rpc('read_public_share', { p_share_token: token });
+      if (r.error) return null; // malformed tokens look exactly like revoked ones
+      return (r.data as PublicShare | null) ?? null;
+    },
+    async fetchSharedMedia(token, mediaId) {
+      const res = await fetch(`${config.workerApiUrl}/api/share/${token}/media/${mediaId}`);
+      if (!res.ok) throw new ApiError(res.status, 'NOT_FOUND', res.statusText);
+      return res.blob();
+    },
+    async transferOwnership(vaultId, newOwnerId) {
+      unwrap(await sb.rpc('transfer_vault_ownership', { p_vault_id: vaultId, p_new_owner_id: newOwnerId }));
+    },
+    async requestAccountDeletion(confirm) {
+      return unwrap(await sb.rpc('request_account_deletion', { p_confirm_vault_deletion: confirm })) as AccountDeletionResult;
     },
   };
 }

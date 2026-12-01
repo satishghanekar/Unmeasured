@@ -32,4 +32,4 @@ There are also 0 critical or serious axe violations on the review screen, the Di
 ## Not yet
 * Utensil calibration UI. `calibrateIngredient` and the 'Measured' provenance are in place for when Settings gets it.
 * Offline queueing of clarification answers (they need a connection today).
-* Cook Mode, sharing and export are Phase 4.
+* Cook Mode, sharing and export: see [PHASE4.md](PHASE4.md).

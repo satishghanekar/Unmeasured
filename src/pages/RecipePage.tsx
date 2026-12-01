@@ -11,7 +11,9 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useSession } from '../auth/session';
 import { Page, PageHeader } from '../components/PageHeader';
 import { Card } from '../components/ui/card';
-import type { RecipeDetail, StoredTranslation } from '../data/types';
+import type { StoredTranslation } from '../data/types';
+import { useRecipe } from '../hooks/useRecipe';
+import { RecipeActions, SharePanel } from '../components/RecipeActions';
 import { LANGUAGE_NAMES, UI_LANGS, type UiLang } from '../i18n';
 import { cn } from '../lib/utils';
 import type { RecipeDraft } from '../schemas/draft';
@@ -23,22 +25,11 @@ export function RecipePage() {
   const { id = '' } = useParams();
   const location = useLocation();
   const { repo, can } = useSession();
-  const [detail, setDetail] = React.useState<RecipeDetail | null | undefined>(undefined);
+  const { detail, fromCache, offlineSaved, saveOffline, removeOffline } = useRecipe(id);
   const [view, setView] = React.useState<View>('original');
   const [translation, setTranslation] = React.useState<StoredTranslation | null>(null);
   const [tState, setTState] = React.useState<'idle' | 'loading' | 'failed'>('idle');
   const justPublished = (location.state as { published?: boolean } | null)?.published;
-
-  React.useEffect(() => {
-    let alive = true;
-    repo
-      .getRecipe(id)
-      .then((d) => alive && setDetail(d))
-      .catch(() => alive && setDetail(null));
-    return () => {
-      alive = false;
-    };
-  }, [repo, id]);
 
   const choose = async (v: View) => {
     setView(v);
@@ -113,6 +104,16 @@ export function RecipePage() {
         <p className="mt-6">{detail.draft ? t('recipe.notPublished') : t('recipe.beingWritten')}</p>
       ) : (
         <>
+          <RecipeActions
+            recipeId={id}
+            snap={snap}
+            cook={detail.cook_name}
+            offlineSaved={offlineSaved}
+            fromCache={fromCache}
+            onSaveOffline={saveOffline}
+            onRemoveOffline={removeOffline}
+          />
+          {can('share.manage') && detail.share !== undefined && !fromCache && <SharePanel recipeId={id} initial={detail.share ?? null} />}
           <LanguagePicker view={view} cook={detail.cook_name} onChoose={(v) => void choose(v)} />
           {tState === 'loading' && (
             <p role="status" className="mt-3 text-muted-foreground">

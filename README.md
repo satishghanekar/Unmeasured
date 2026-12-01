@@ -7,6 +7,7 @@ Family recipe archive that captures how elders actually cook — spoken, unmeasu
 * Phase 1 — app foundation, auth, roles, offline cache: [`docs/PHASE1.md`](docs/PHASE1.md)
 * Phase 2 — Capture Studio and the durable write-up workflow: [`docs/PHASE2.md`](docs/PHASE2.md)
 * Phase 3 — review, allergens, translation: [`docs/PHASE3.md`](docs/PHASE3.md)
+* Phase 4 — Cook Mode, offline, sharing, export, account safety: [`docs/PHASE4.md`](docs/PHASE4.md)
 
 ```bash
 npm install

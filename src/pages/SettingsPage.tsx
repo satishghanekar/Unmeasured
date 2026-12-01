@@ -6,6 +6,7 @@ import { useSession } from '../auth/session';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Page, PageHeader } from '../components/PageHeader';
 import { SignOutDialog } from '../components/SignOutDialog';
+import { DeleteAccountSection, ExportSection, TransferSection } from '../components/AccountSafety';
 import { Card } from '../components/ui/card';
 import type { Member } from '../data/types';
 import { cn } from '../lib/utils';
@@ -124,15 +125,31 @@ export function SettingsPage() {
 
         <Section id="soon-heading" title={t('settings.comingSoon')}>
           <ul className="flex flex-col gap-2 text-muted-foreground">
-            {(session.can('household.allergyProfile') ? ['allergyProfile', 'utensils', 'privacy', 'export', 'deletion'] : ['utensils']).map((k) => (
+            {(session.can('household.allergyProfile') ? ['allergyProfile', 'utensils', 'privacy'] : ['utensils']).map((k) => (
               <li key={k}>{t(`settings.${k}`)}</li>
             ))}
           </ul>
         </Section>
 
+        {session.can('vault.export') && (
+          <Section id="export-heading" title={t('settings.export')}>
+            <ExportSection />
+          </Section>
+        )}
+
+        {session.can('vault.deleteOrTransfer') && (
+          <Section id="transfer-heading" title={t('transfer.title')}>
+            <TransferSection members={members} onDone={() => void load()} />
+          </Section>
+        )}
+
         <Section id="account-heading" title={t('settings.account')}>
           {session.email && <p className="mb-4 text-muted-foreground">{t('auth.signedInAs', { email: session.email })}</p>}
           <SignOutDialog />
+        </Section>
+
+        <Section id="deletion-heading" title={t('settings.deletion')}>
+          <DeleteAccountSection />
         </Section>
       </div>
     </Page>

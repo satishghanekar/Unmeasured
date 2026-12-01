@@ -12,6 +12,7 @@ import { acceptInvite, createInvite } from './routes/invites';
 import { getMedia } from './routes/media';
 import { startExtraction, workflowStarter, type WorkflowStarter } from './routes/extract';
 import { putMedia } from './routes/upload';
+import { getSharedMedia } from './routes/shareMedia';
 import { romanizeRevision, translateRecipe, type AiContext } from './routes/translate';
 import { createGeminiPort } from './lib/gemini';
 import { pricingFromEnv } from './lib/pricing';
@@ -90,6 +91,10 @@ export async function handleApi(req: Request, env: ApiEnv, deps: ApiDeps = defau
 async function route(req: Request, env: ApiEnv, deps: ApiDeps): Promise<Response> {
   const missing = (['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'APP_ORIGINS'] as const).filter((k) => !env[k]);
   if (missing.length) return errorResponse(500, 'CONFIG_MISSING', `Worker is missing config: ${missing.join(', ')}`);
+
+  // Public share audio: no session; the share token itself is the capability.
+  const shared = /^\/api\/share\/([^/]+)\/media\/([^/]+)$/.exec(new URL(req.url).pathname);
+  if (req.method === 'GET' && shared) return getSharedMedia(decodeURIComponent(shared[1]!), decodeURIComponent(shared[2]!), deps.db(env), env.MEDIA);
 
   const token = bearerToken(req);
   if (!token) return errorResponse(401, 'UNAUTHORIZED', 'Sign in first');

@@ -237,7 +237,32 @@
   },
   "cook": {
     "title": "Cook Mode",
-    "empty": "Open a recipe and tap Start cooking. Your last recipe will open here."
+    "empty": "No published recipes yet. They appear here once the family publishes one.",
+    "pick": "Pick a recipe to cook from. Ones saved on this device work without internet.",
+    "notAvailable": "This recipe isn't on this device and you're offline.",
+    "start": "Start cooking",
+    "exit": "Leave Cook Mode",
+    "stepOf": "Step {{n}} of {{total}}",
+    "fromDevice": "from this device",
+    "peek": "Ingredients in this step",
+    "stepsNav": "Steps",
+    "previous": "Back",
+    "next": "Next step",
+    "done": "Finished",
+    "timer": "Step timer",
+    "startTimer": "Start timer",
+    "pause": "Pause",
+    "resetTimer": "Reset timer",
+    "timeUp": "Time's up for step {{n}}.",
+    "hearStep": "Hear this step",
+    "speed": "Speed",
+    "stepAudio": "The cook explaining step {{n}}",
+    "audioFailed": "This recording isn't on this device. Save the recipe for offline while you have internet.",
+    "adjustClip": "Adjust where this clip starts and ends",
+    "clipStart": "Start",
+    "clipEnd": "End",
+    "earlier": "{{what}} 2 seconds earlier",
+    "later": "{{what}} 2 seconds later"
   },
   "common": {
     "close": "Close",
@@ -403,5 +428,65 @@
       "allergen_review_status": "Allergen check",
       "confirmed_allergens": "Allergens"
     }
+  },
+  "offline": {
+    "save": "Save for offline",
+    "saving": "Saving recipe and recordings to this device…",
+    "saved": "Saved. This recipe now works without internet.",
+    "failed": "Some recordings couldn't be saved. Try again with a better connection.",
+    "ready": "On this device: works without internet",
+    "remove": "Remove from this device",
+    "removed": "Removed from this device."
+  },
+  "share": {
+    "title": "Shared recipe",
+    "goneTitle": "This link no longer works",
+    "goneBody": "The family may have turned it off. Ask whoever sent it for a new one.",
+    "sharedBy": "Shared from a family's Unmeasured vault.",
+    "footer": "Shared from Unmeasured, our family recipe vault.",
+    "copyText": "Copy recipe text",
+    "copied": "Copied.",
+    "copyFailed": "Couldn't copy. Select the text and copy it instead.",
+    "whatsapp": "Send on WhatsApp",
+    "linkTitle": "Share link",
+    "linkHelp": "Anyone with the link can read this published version, without signing in. You can turn it off at any time.",
+    "include": "Include",
+    "include_allergens": "Allergen information",
+    "include_story": "The story",
+    "include_audio": "The cook's voice recordings",
+    "linkLabel": "Link",
+    "create": "Create share link",
+    "created": "Link created.",
+    "revoke": "Turn off link",
+    "revoked": "Link turned off. It no longer works for anyone."
+  },
+  "export": {
+    "help": "Every recipe, draft, recording and scan in this vault, as one ZIP file you keep. Made on this device.",
+    "button": "Download everything",
+    "working": "Preparing download…",
+    "recipes": "Reading recipes: {{done}} of {{total}}",
+    "media": "Adding recordings and scans: {{done}} of {{total}}",
+    "done": "Downloaded {{recipes}} recipes and {{files}} files.",
+    "doneMissing_one": "Downloaded, but {{count}} file couldn't be included. Try again later.",
+    "doneMissing_other": "Downloaded, but {{count}} files couldn't be included. Try again later."
+  },
+  "transfer": {
+    "title": "Transfer ownership",
+    "help": "Make someone else in the household the main owner. You stay in the vault; the new owner can change your role later.",
+    "to": "New owner",
+    "choose": "Choose a person",
+    "confirm": "I understand they become the vault's main owner, and I can then delete my account without deleting the vault.",
+    "button": "Transfer ownership",
+    "done": "{{name}} is now the owner.",
+    "nobody": "Invite someone to the vault first; ownership can only go to a member."
+  },
+  "deletion": {
+    "help": "Deletes your account. If you own a vault, it's deleted too after 14 days, unless you transfer it first.",
+    "button": "Delete my account",
+    "blocked": "You own {{vaults}}, and other family members use it.",
+    "options": "Transfer ownership above so the family keeps their recipes, or delete the vault for everyone. Deletion happens after 14 days.",
+    "typeName": "To delete the vault for everyone, type its name: {{name}}",
+    "confirmDelete": "Delete my account and the vault",
+    "scheduled": "Your account deletion is scheduled. Anything you owned will be deleted on {{date}}."
   }
 }

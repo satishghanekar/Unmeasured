@@ -39,3 +39,6 @@ revoke all on function public.store_recipe_translation(uuid, text, int, jsonb, t
 revoke all on function public.store_revision_romanization(uuid, int, jsonb) from public, anon, authenticated;
 grant execute on function public.store_recipe_translation(uuid, text, int, jsonb, text) to service_role;
 grant execute on function public.store_revision_romanization(uuid, int, jsonb) to service_role;
+
+-- Phase 4: the Worker reads share links with the service key to serve opted-in audio.
+grant execute on function public.read_public_share(uuid) to service_role;
