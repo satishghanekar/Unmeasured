@@ -60,7 +60,7 @@ export interface SafeSignOutOptions {
 }
 
 export async function safeSignOut({ signOut, discardUnsynced = false, db = getDb() }: SafeSignOutOptions): Promise<SignOutResult> {
-  const tables = [db.recipes, db.media_cache, db.upload_outbox, db.recording_chunks];
+  const tables = db.tables;
   const blocked = await db.transaction('rw', tables, async () => {
     const pending = await countIn(db);
     if (pending.total > 0 && !discardUnsynced) return pending;

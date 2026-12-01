@@ -52,9 +52,16 @@ export class FakeGemini implements GeminiPort {
   async *list() {
     for (const f of this.files.values()) yield f;
   }
-  async generateFromFile({ mimeType }: { mimeType: string }) {
+  generateCalls: { mimeTypes: string[]; prompt: string }[] = [];
+  async generateFromFile({ mimeType, fileUri }: { mimeType: string; fileUri: string }) {
+    return this.generateFromFiles({ files: [{ mimeType, fileUri }], prompt: '' });
+  }
+  async generateFromFiles({ files, prompt }: { files: { mimeType: string; fileUri: string }[]; prompt: string }) {
+    this.generateCalls.push({ mimeTypes: files.map((f) => f.mimeType), prompt });
     if (this.o.generateError) throw this.o.generateError;
-    if (!this.o.accepts.includes(mimeType)) throw Object.assign(new Error(`Request contains an invalid argument: unsupported mime ${mimeType}`), { status: 400 });
-    return { text: JSON.stringify(this.o.output ?? examplePrediction), usage: { promptTokens: 100, outputTokens: 50, totalTokens: 150 }, modelVersion: 'fake' };
+    const bad = files.find((f) => !this.o.accepts.includes(f.mimeType));
+    if (bad) throw Object.assign(new Error(`Request contains an invalid argument: unsupported mime ${bad.mimeType}`), { status: 400 });
+    const text = typeof this.o.output === 'string' ? this.o.output : JSON.stringify(this.o.output ?? examplePrediction);
+    return { text, usage: { promptTokens: 100, outputTokens: 50, totalTokens: 150 }, modelVersion: 'fake' };
   }
 }

@@ -111,6 +111,58 @@ const JOBS: AiJob[] = [{ id: 'j1', recipe_id: 'r-modak', recipe_title: 'उक�
 
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 
+// Module-level so captures made in demo mode show up in the Vault (and "write up").
+const jobListeners = new Set<() => void>();
+const emit = () => jobListeners.forEach((fn) => fn());
+
+/** Demo stand-in for the network side of the outbox. */
+export function createDemoSyncApi(opts: { stepMs?: number } = {}): import('../db/outbox').SyncApi {
+  const stepMs = opts.stepMs ?? 2500;
+  return {
+    async createRecipe(p) {
+      if (RECIPES.some((r) => r.id === p.id)) return;
+      RECIPES.unshift({
+        id: p.id,
+        title: p.title || 'Untitled recipe',
+        title_lang: p.original_languages[0] ?? 'en',
+        translations: {},
+        cook_name: p.cook_name,
+        original_languages: p.original_languages,
+        lifecycle_status: 'draft',
+        dietary_tags: [],
+        allergen_review_status: null,
+        current_revision: 0,
+        updated_at: new Date().toISOString(),
+      });
+      emit();
+    },
+    async recordConsent() {},
+    async uploadMedia() {
+      await wait(300);
+    },
+    async requestExtraction(p) {
+      if (JOBS.some((j) => j.id === p.job_id)) return;
+      const recipe = RECIPES.find((r) => r.id === p.recipe_id);
+      const job: AiJob = { id: p.job_id, recipe_id: p.recipe_id, recipe_title: recipe?.title ?? null, status: 'queued', updated_at: new Date().toISOString() };
+      JOBS.unshift(job);
+      emit();
+      setTimeout(() => {
+        job.status = 'processing';
+        emit();
+      }, stepMs);
+      setTimeout(() => {
+        job.status = 'succeeded';
+        if (recipe) recipe.allergen_review_status = 'pending';
+        emit();
+        setTimeout(() => {
+          JOBS.splice(JOBS.indexOf(job), 1);
+          emit();
+        }, stepMs);
+      }, stepMs * 3);
+    },
+  };
+}
+
 export function createDemoRepo(): VaultRepo {
   const members = MEMBERS.map((m) => ({ ...m }));
   let invites = 0;
@@ -132,10 +184,11 @@ export function createDemoRepo(): VaultRepo {
       return members.length + invites;
     },
     async listActiveJobs() {
-      return JOBS;
+      return JOBS.map((j) => ({ ...j }));
     },
-    subscribeJobs() {
-      return () => {};
+    subscribeJobs(_vaultId, onChange) {
+      jobListeners.add(onChange);
+      return () => jobListeners.delete(onChange);
     },
     async setMemberRole(_v, userId, role) {
       const m = members.find((x) => x.user_id === userId);

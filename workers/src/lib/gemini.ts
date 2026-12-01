@@ -39,6 +39,13 @@ export interface GeminiPort {
     prompt: string;
     responseJsonSchema: unknown;
   }): Promise<GenerateResult>;
+  /** One request over several uploaded files (audio segments + scan pages), in order. */
+  generateFromFiles(args: {
+    model: string;
+    files: { fileUri: string; mimeType: string }[];
+    prompt: string;
+    responseJsonSchema: unknown;
+  }): Promise<GenerateResult>;
 }
 
 /** Errors from Gemini carry an HTTP status when the SDK has one. */
@@ -89,9 +96,12 @@ export function createGeminiPort(apiKey: string): GeminiPort {
       for await (const f of pager) yield toInfo(f);
     },
     async generateFromFile({ model, fileUri, mimeType, prompt, responseJsonSchema }) {
+      return this.generateFromFiles({ model, files: [{ fileUri, mimeType }], prompt, responseJsonSchema });
+    },
+    async generateFromFiles({ model, files, prompt, responseJsonSchema }) {
       const res = await ai.models.generateContent({
         model,
-        contents: [{ role: 'user', parts: [{ fileData: { fileUri, mimeType } }, { text: prompt }] }],
+        contents: [{ role: 'user', parts: [...files.map((f) => ({ fileData: f })), { text: prompt }] }],
         config: {
           responseMimeType: 'application/json',
           responseJsonSchema,

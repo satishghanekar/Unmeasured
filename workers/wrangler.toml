@@ -25,3 +25,9 @@ crons = ["17 * * * *"] # hourly Gemini orphan sweep
 
 [observability]
 enabled = true
+
+# Phase 2: durable extraction (workers/src/workflows/extractRecipeWorkflow.ts)
+[[workflows]]
+name = "unmeasured-extract-recipe"
+binding = "EXTRACT_WORKFLOW"
+class_name = "ExtractRecipeWorkflow"

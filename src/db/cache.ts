@@ -29,7 +29,14 @@ export interface CachedMedia {
   cached_at: number;
 }
 
-export type OutboxKind = 'media_upload' | 'clarification_answer' | 'draft_save';
+export type OutboxKind =
+  | 'recipe_create'
+  | 'consent'
+  | 'media_upload'
+  | 'extract_request'
+  // Phase 3
+  | 'clarification_answer'
+  | 'draft_save';
 
 export interface OutboxItem {
   /** Idempotency key: the server dedupes retries on it (client-generated UUID). */
@@ -41,6 +48,44 @@ export interface OutboxItem {
   blob?: Blob;
   attempts: number;
   last_error?: string;
+  /** Set when the server refused it for good (e.g. 403); kept so the user can see and discard it. */
+  dead?: boolean;
+  /** Strictly increasing per device: the flush order. */
+  created_at: number;
+}
+
+/** One MediaRecorder run. Chunks reference it by sessionId until it is finalized. */
+export interface RecordingSession {
+  sessionId: string;
+  recipe_id: string;
+  vault_id: string;
+  segment_index: number;
+  mimeType: string;
+  started_at: number;
+}
+
+export type CaptureMode = 'self' | 'keeper';
+
+export interface CapturePart {
+  media_id: string;
+  kind: 'audio_segment' | 'scan_ocr_page';
+  source: 'recorded' | 'recovered' | 'imported' | 'scanned';
+  label: string;
+  duration_sec: number | null;
+  bytes: number;
+}
+
+/** An in-progress capture, so a reload or crash resumes where the cook left off. */
+export interface CaptureDraft {
+  recipe_id: string;
+  vault_id: string;
+  mode: CaptureMode;
+  cook_name: string;
+  title: string;
+  languages: string[];
+  consent_id: string;
+  parts: CapturePart[];
+  status: 'collecting' | 'submitted';
   created_at: number;
 }
 
@@ -54,6 +99,8 @@ export class UnmeasuredDB extends Dexie {
   media_cache!: Table<CachedMedia, string>;
   upload_outbox!: Table<OutboxItem, string>;
   recording_chunks!: Table<StoredRecordingChunk, [string, number]>;
+  recording_sessions!: Table<RecordingSession, string>;
+  capture_drafts!: Table<CaptureDraft, string>;
 
   constructor(name = 'unmeasured') {
     super(name);
@@ -62,6 +109,10 @@ export class UnmeasuredDB extends Dexie {
       media_cache: 'media_id, recipe_id, cached_at',
       upload_outbox: 'id, kind, created_at',
       recording_chunks: '[sessionId+seq], sessionId, created_at',
+    });
+    this.version(2).stores({
+      recording_sessions: 'sessionId, recipe_id',
+      capture_drafts: 'recipe_id, vault_id, status, created_at',
     });
   }
 }

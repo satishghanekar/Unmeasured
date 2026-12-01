@@ -14,6 +14,7 @@
  * membership-checked media. /spike/* stays until Phase 0 closes.
  */
 import { handleApi, type ApiEnv } from './api';
+export { ExtractRecipeWorkflow } from './workflows/extractRecipeWorkflow';
 import { detectAudioFormat } from '../../src/media/audioFormat';
 import { sweepGeminiFiles } from './cron/sweepGeminiFiles';
 import { errorResponse } from './lib/errors';

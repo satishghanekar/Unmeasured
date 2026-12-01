@@ -10,6 +10,8 @@ import { createSupabaseAdmin, type SupabaseAdmin } from './lib/supabaseAdmin';
 import { verifyTurnstile, type TurnstileResult } from './lib/turnstile';
 import { acceptInvite, createInvite } from './routes/invites';
 import { getMedia } from './routes/media';
+import { startExtraction, workflowStarter, type WorkflowStarter } from './routes/extract';
+import { putMedia } from './routes/upload';
 
 export interface ApiEnv {
   MEDIA: R2Bucket;
@@ -19,6 +21,7 @@ export interface ApiEnv {
   TURNSTILE_SECRET_KEY?: string;
   /** Comma-separated origins allowed to call /api (the PWA). First one builds invite links. */
   APP_ORIGINS?: string;
+  EXTRACT_WORKFLOW?: Workflow;
 }
 
 export interface ApiDeps {
@@ -26,6 +29,7 @@ export interface ApiDeps {
   db: (env: ApiEnv) => SupabaseAdmin;
   turnstileFetch?: typeof fetch;
   now: () => number;
+  workflows?: (env: ApiEnv) => WorkflowStarter;
 }
 
 export const defaultApiDeps: ApiDeps = {
@@ -64,8 +68,8 @@ export async function handleApi(req: Request, env: ApiEnv, deps: ApiDeps = defau
       status: 204,
       headers: {
         'access-control-allow-origin': origin,
-        'access-control-allow-methods': 'GET, POST, OPTIONS',
-        'access-control-allow-headers': 'authorization, content-type, range',
+        'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+        'access-control-allow-headers': 'authorization, content-type, range, x-vault-id, x-recipe-id, x-media-type, x-segment-index, x-offset-sec, x-duration-sec',
         'access-control-max-age': '86400',
         vary: 'origin',
       },
@@ -107,5 +111,10 @@ async function route(req: Request, env: ApiEnv, deps: ApiDeps): Promise<Response
   if (req.method === 'POST' && path === '/api/invites/accept') return acceptInvite(req, ctx);
   const media = /^\/api\/media\/([^/]+)$/.exec(path);
   if (req.method === 'GET' && media) return getMedia(decodeURIComponent(media[1]!), req, ctx);
+  if (req.method === 'PUT' && media) return putMedia(decodeURIComponent(media[1]!), req, ctx);
+  const extract = /^\/api\/recipes\/([^/]+)\/extract$/.exec(path);
+  if (req.method === 'POST' && extract) {
+    return startExtraction(decodeURIComponent(extract[1]!), req, { ...ctx, workflows: (deps.workflows ?? ((e) => workflowStarter(e.EXTRACT_WORKFLOW)))(env) });
+  }
   return errorResponse(404, 'NOT_FOUND', 'Not found');
 }
