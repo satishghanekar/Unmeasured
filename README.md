@@ -5,6 +5,7 @@ Family recipe archive that captures how elders actually cook — spoken, unmeasu
 * Engineering spec: [`docs/SPEC.md`](docs/SPEC.md)
 * Phase 0 — audio spike & golden set: [`docs/PHASE0.md`](docs/PHASE0.md)
 * Phase 1 — app foundation, auth, roles, offline cache: [`docs/PHASE1.md`](docs/PHASE1.md)
+* Phase 2 — Capture Studio and the durable write-up workflow: [`docs/PHASE2.md`](docs/PHASE2.md)
 
 ```bash
 npm install

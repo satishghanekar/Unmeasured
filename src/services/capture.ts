@@ -142,3 +142,78 @@ export async function submitDraft(draft: CaptureDraft, db: UnmeasuredDB = getDb(
   await enqueue({ kind: 'extract_request', payload: { recipe_id: draft.recipe_id, job_id: jobId, capture_mode: captureModeFor(draft.parts) } }, db);
   return jobId;
 }
+
+/** Consent wording versions; bump when the on-screen text changes (stored on each consent row). */
+export const CONSENT_VERSIONS = { keeper: 'keeper-consent-v1', self: 'self-ai-disclosure-v1' } as const;
+
+export interface StartCaptureInput {
+  vaultId: string;
+  mode: CaptureDraft['mode'];
+  cookName: string;
+  title: string;
+  languages: string[];
+}
+
+/**
+ * After consent: mint the recipe and consent ids on the device and queue both, so the
+ * cook can start talking straight away, even offline.
+ */
+export async function startCapture(i: StartCaptureInput, db: UnmeasuredDB = getDb()): Promise<CaptureDraft> {
+  const draft: CaptureDraft = {
+    recipe_id: crypto.randomUUID(),
+    vault_id: i.vaultId,
+    mode: i.mode,
+    cook_name: i.cookName.trim(),
+    title: i.title.trim(),
+    languages: i.languages,
+    consent_id: crypto.randomUUID(),
+    parts: [],
+    status: 'collecting',
+    created_at: Date.now(),
+  };
+  await db.transaction('rw', [db.upload_outbox, db.capture_drafts], async () => {
+    await db.upload_outbox.put(
+      outboxItem({
+        kind: 'recipe_create',
+        payload: {
+          id: draft.recipe_id,
+          vault_id: draft.vault_id,
+          title: draft.title,
+          cook_name: draft.cook_name || null,
+          original_languages: draft.languages,
+          capture_mode: 'voice', // corrected when the write-up starts
+        },
+      }),
+    );
+    await db.upload_outbox.put(
+      outboxItem({
+        kind: 'consent',
+        payload: {
+          id: draft.consent_id,
+          vault_id: draft.vault_id,
+          recipe_id: draft.recipe_id,
+          person_recorded: draft.cook_name,
+          consent_text_version: CONSENT_VERSIONS[draft.mode],
+        },
+      }),
+    );
+    await db.capture_drafts.put(draft);
+  });
+  notifyEnqueued();
+  return draft;
+}
+
+/**
+ * "Start over": drop everything for this capture that hasn't left the device. Anything
+ * already uploaded stays in the vault as an empty draft the family can delete later.
+ */
+export async function discardCapture(recipeId: string, db: UnmeasuredDB = getDb()) {
+  await db.transaction('rw', [db.upload_outbox, db.capture_drafts, db.recording_sessions, db.recording_chunks], async () => {
+    await db.upload_outbox.filter((i) => i.recipe_id === recipeId).delete();
+    const sessions = await db.recording_sessions.where('recipe_id').equals(recipeId).primaryKeys();
+    for (const s of sessions) await db.recording_chunks.where('sessionId').equals(s).delete();
+    await db.recording_sessions.where('recipe_id').equals(recipeId).delete();
+    await db.capture_drafts.delete(recipeId);
+  });
+  notifyEnqueued();
+}

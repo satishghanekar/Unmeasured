@@ -133,8 +133,107 @@
   },
   "capture": {
     "title": "Capture a recipe",
-    "soon": "Recording arrives in the next update: a cook talking through a dish, WhatsApp voice notes, or a scanned handwritten page.",
-    "learnerBlocked": "Learners can browse and cook. Recording is for contributors and owners."
+    "learnerBlocked": "Learners can browse and cook. Recording is for contributors and owners.",
+    "setup": {
+      "body": "Who is cooking, and what are they making?",
+      "modeLabel": "Who is recording?",
+      "modeKeeper": "I'm helping someone record",
+      "modeKeeperDesc": "A grandparent or family cook talks while you hold the phone. They don't need an account.",
+      "modeSelf": "I'm recording my own recipe",
+      "modeSelfDesc": "You talk through the dish as you cook.",
+      "keeperNameLabel": "Cook's name, as the family calls them",
+      "selfNameLabel": "Your name, as the family calls you",
+      "cookPlaceholder": "Aaji",
+      "cookRequired": "Add the cook's name so the family knows whose recipe this is.",
+      "dishLabel": "Dish (optional)",
+      "dishPlaceholder": "Ukadiche modak",
+      "dishHelp": "Leave it blank if you're not sure. The write-up will suggest a name.",
+      "languagesLabel": "Languages they'll speak",
+      "languagesHelp": "Pick every language the cook mixes in. This helps the write-up.",
+      "languagesRequired": "Pick at least one language.",
+      "continue": "Continue"
+    },
+    "consent": {
+      "keeperTitle": "Ask before you record",
+      "selfTitle": "Before you record",
+      "keeperIntro": "Read this to {{cook}} and make sure they're happy to go ahead:",
+      "keeperStatement": "We'd like to record you cooking so the family can keep your recipe. Only people in our family vault can hear it. A computer helper from Google listens to write the recipe down, and we delete the copy we sent it straight after. You can ask us to delete the recording at any time.",
+      "aiTitle": "How the write-up works",
+      "aiSent": "Recordings and photos are sent to Google's Gemini AI to write up the recipe.",
+      "aiDeleted": "We delete the copy sent to Google as soon as the write-up is done. On the paid service, Google doesn't use it to train its AI.",
+      "aiCheck": "Nothing the AI writes is trusted until someone in your family checks it, including allergens.",
+      "aiStored": "The original recording stays in your family vault, which only your household can open.",
+      "keeperAgree": "{{cook}} said yes to being recorded and to the AI write-up.",
+      "selfAgree": "I understand and want to go ahead.",
+      "start": "Start capturing",
+      "failed": "Couldn't save on this device. Check your storage and try again."
+    },
+    "studio": {
+      "untitled": "New recipe",
+      "withKeeper": "Recording {{cook}}",
+      "bySelf": "Recorded by {{cook}}",
+      "tabsLabel": "How to add the recipe",
+      "tab": {
+        "record": "Record",
+        "notes": "Voice notes",
+        "scan": "Scan pages"
+      },
+      "start": "Start recording",
+      "stop": "Stop recording",
+      "saving": "Saving…",
+      "elapsed": "Recording time",
+      "recordHelp": "Tap once to start and once to stop. Keep the phone near the stove, and ask about the little things: how it should smell, look and sound.",
+      "recordingHelp": "Recording. It's saved every few seconds, so nothing is lost if the phone locks or the app closes.",
+      "recordingElsewhere": "Another recipe is recording right now. Stop it first.",
+      "unsupported": "This browser can't record audio. Try Chrome or Safari, or add WhatsApp voice notes instead.",
+      "saved": "Recording saved.",
+      "partRecorded": "Recording {{n}}",
+      "error": {
+        "permission": "The microphone is blocked. Allow it in your browser settings, then try again.",
+        "unsupported": "No microphone was found on this device.",
+        "storage": "This device is running out of space. The last few seconds may not have been saved.",
+        "failed": "Recording stopped unexpectedly. Anything saved will be offered when you come back."
+      },
+      "notesHelp": "Add voice notes someone sent on WhatsApp, or any audio recording. You can pick several at once.",
+      "chooseNotes": "Choose voice notes",
+      "notesAdded_one": "Added {{count}} voice note.",
+      "notesAdded_other": "Added {{count}} voice notes.",
+      "notesRejected_one": "{{count}} file isn't audio we can read.",
+      "notesRejected_other": "{{count}} files aren't audio we can read.",
+      "scanHelp": "Photograph up to {{max}} pages of a handwritten recipe. Lay each page flat in good light.",
+      "scanCount": "{{count}} of {{max}} pages",
+      "takePhoto": "Take or choose photos",
+      "pageLabel": "Page {{n}}",
+      "scanAdded_one": "Added {{count}} page.",
+      "scanAdded_other": "Added {{count}} pages.",
+      "scanRejected_one": "{{count}} file isn't a photo we can read.",
+      "scanRejected_other": "{{count}} files aren't photos we can read.",
+      "scanFull": "That's the most pages ({{max}}) for one recipe.",
+      "partsTitle_one": "{{count}} part so far",
+      "partsTitle_other": "{{count}} parts so far",
+      "partsEmpty": "Nothing yet. Record, add voice notes or scan a page.",
+      "source": {
+        "recorded": "Recorded",
+        "recovered": "Recovered",
+        "imported": "Voice note",
+        "scanned": "Scan"
+      },
+      "writeUp": "Write up this recipe",
+      "writeUpHelp": "We'll turn everything above into a draft recipe for your family to check. You'll see it in the Vault.",
+      "writeUpEmpty": "Add a recording, a voice note or a page first.",
+      "discard": "Start over",
+      "discardTitle": "Start over?",
+      "discardBody": "Anything not yet uploaded for this recipe will be deleted from this device.",
+      "discardYes": "Delete and start over",
+      "keep": "Keep it"
+    },
+    "recovery": {
+      "title": "We saved an interrupted recording",
+      "body": "The app closed while recording. About {{minutes}} min was saved.",
+      "keep": "Keep it",
+      "discard": "Delete it",
+      "label": "Recovered recording"
+    }
   },
   "cook": {
     "title": "Cook Mode",
@@ -148,6 +247,13 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "retry": "Try again",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "back": "Back"
+  },
+  "uploads": {
+    "waiting_one": "{{count}} item waiting to upload. It's safe on this device.",
+    "waiting_other": "{{count}} items waiting to upload. They're safe on this device.",
+    "failed_one": "{{count}} item couldn't be uploaded. Ask the vault owner to check your role.",
+    "failed_other": "{{count}} items couldn't be uploaded. Ask the vault owner to check your role."
   }
 }

@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SessionProvider, useSession } from '../auth/session';
 import { AppShell } from '../components/AppShell';
 import { CreateVaultPage, InvitePage, SignInPage } from '../pages/AuthPages';
-import { CapturePage, CookPage, RecipePage } from '../pages/PlaceholderPages';
+import { CapturePage } from '../pages/CapturePage';
+import { CookPage, RecipePage } from '../pages/PlaceholderPages';
+import { OutboxRunner } from '../components/OutboxRunner';
 import { SettingsPage } from '../pages/SettingsPage';
 import { VaultPage } from '../pages/VaultPage';
 import type { VaultRepo } from '../data/repo';
@@ -20,7 +22,12 @@ function Gate() {
   }
   if (session.status === 'signed_out') return <SignInPage />;
   if (!session.activeVault) return <CreateVaultPage />;
-  return <AppShell />;
+  return (
+    <>
+      <OutboxRunner />
+      <AppShell />
+    </>
+  );
 }
 
 export function AppRoutes() {

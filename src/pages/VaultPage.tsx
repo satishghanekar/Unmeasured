@@ -1,5 +1,6 @@
 import { HardDriveDownload, LoaderCircle, Mic, Search, TriangleAlert, Users } from 'lucide-react';
 import * as React from 'react';
+import { UploadsStatus } from '../components/UploadsStatus';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { MAX_SEATS } from '../auth/permissions';
@@ -202,6 +203,7 @@ export function VaultPage() {
         </section>
 
         <aside className="flex flex-col gap-6" aria-label={t('vault.household')}>
+          <UploadsStatus />
           {jobs.length > 0 && <JobsPanel jobs={jobs} />}
           <HouseholdPanel members={members} seatsUsed={seats} onInvited={() => void reload()} />
         </aside>
