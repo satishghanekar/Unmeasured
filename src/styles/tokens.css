@@ -1,0 +1,56 @@
+/*
+ * Unmeasured design tokens (docs/SPEC.md §3). Parchment + terracotta, warm and quiet:
+ * the app should feel like a well-kept recipe notebook, not a dashboard.
+ *
+ * Every text/background pair used in the UI is contrast-checked in
+ * tests/ui/tokens.test.ts against WCAG 2.2 AA (4.5:1 text, 3:1 UI boundaries).
+ * If you change a value here, run `npm test`.
+ */
+:root {
+  /* Surfaces */
+  --parchment: #faf6f0; /* app background */
+  --card: #fffdf9; /* cards, sheets */
+  --sunken: #f3ece2; /* wells, search field, tab bar */
+  --border: #e6ddd0; /* decorative hairlines only (not a UI boundary) */
+  --border-strong: #8c7e70; /* input/control outlines: >= 3:1 on parchment and card */
+
+  /* Text */
+  --ink: #1c1917; /* charcoal body text, 16.2:1 on parchment */
+  --ink-muted: #57534e; /* warm slate metadata */
+
+  /* Accents */
+  --terracotta: #b84a27; /* primary buttons with white text */
+  --terracotta-dark: #9a3412; /* links, small text, badges, focus ring */
+  --terracotta-tint: #f7e6dc; /* selected tab / chip background */
+  --on-accent: #ffffff;
+
+  /* Status (always paired with an icon + text label, never colour alone) */
+  --verified: #2f6b3a;
+  --verified-tint: #e6f0e4;
+  --pending: #8a4b08;
+  --pending-tint: #fbefd9;
+  --danger: #b42318;
+  --danger-tint: #fbe7e4;
+
+  --radius: 0.875rem;
+  --shadow-card: 0 1px 0 rgb(28 25 23 / 0.04), 0 1px 3px rgb(28 25 23 / 0.06);
+
+  /* shadcn/ui semantic aliases */
+  --background: var(--parchment);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--terracotta);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--terracotta-tint);
+  --accent-foreground: var(--terracotta-dark);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-accent);
+  --input: var(--border-strong);
+  --ring: var(--terracotta-dark);
+}

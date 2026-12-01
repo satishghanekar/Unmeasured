@@ -18,6 +18,7 @@ unmeasured/
 ├── docs/
 │   ├── SPEC.md                     # Single source of truth for engineering
 │   ├── PHASE0.md                   # Phase 0 spike runbook, manual device checklist & results
+│   ├── PHASE1.md                   # Phase 1 foundation: what's built, security model, account setup
 │   └── Unmeasured — Final PRD & Implementation Specification.pdf  # Product requirements & validation plan
 ├── .env.example                    # Required env vars & secrets (see §7)
 ├── golden/                         # 10-recipe golden set (truth.json per recipe) + scoring gate

@@ -26,3 +26,36 @@ Return JSON matching the provided schema. Rules:
    utensils ("one katori", "one vati") or ambiguous heat/timing. target_path uses dotted paths such as
    "steps.2.sensory_cues" or "ingredients.4.quantity_original".
 8. Never state or guess whether the dish is free of any allergen.`;
+
+/**
+ * Production prompt (Phase 2): the spike prompt plus how the attached files are ordered,
+ * so media indexes in the output map back to recipe_media rows. Changing this or
+ * PRODUCTION_PROMPT_VERSION requires a golden-set run (golden/README.md).
+ */
+export const PRODUCTION_PROMPT_VERSION = 'extract-v1';
+
+export function buildProductionPrompt(ctx: { audioCount: number; imageCount: number; languages: string[]; cookName: string | null }): string {
+  const parts: string[] = [];
+  if (ctx.audioCount > 0) {
+    parts.push(
+      `The first ${ctx.audioCount} attached file(s) are audio recordings of ONE recipe, in order (audio_media_index 0 to ${ctx.audioCount - 1}). ` +
+        'Later recordings continue or correct earlier ones. Timestamps are relative to the start of each recording.',
+    );
+  }
+  if (ctx.imageCount > 0) {
+    parts.push(
+      `${ctx.audioCount > 0 ? 'The remaining' : 'The'} ${ctx.imageCount} attached image(s) are photographed pages or cooking photos, in order ` +
+        `(photo index 0 to ${ctx.imageCount - 1}). Text read from a page uses source "ocr".`,
+    );
+  }
+  if (ctx.audioCount === 0) parts.push('There is no audio: set every audio_media_index, audio_start_sec and audio_end_sec to null.');
+  parts.push(
+    `source_media_index counts audio files first, then images (0 to ${ctx.audioCount + ctx.imageCount - 1}), or null.`,
+  );
+  if (ctx.languages.length) parts.push(`The family says the cook speaks: ${ctx.languages.join(', ')}.`);
+  if (ctx.cookName) parts.push(`The cook is ${ctx.cookName}.`);
+  return `${EXTRACTION_PROMPT.replace(/\n6\. audio_media_index is 0 for this single recording\.[^\n]*\n[^\n]*\n/, '\n6. Fill audio_start_sec/audio_end_sec with the step\'s approximate position within its recording when you can, else null.\n')}
+
+Attached files:
+${parts.map((p) => `- ${p}`).join('\n')}`;
+}

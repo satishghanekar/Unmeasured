@@ -16,6 +16,7 @@ function port(files: GeminiFileInfo[], failOn: string[] = []): GeminiPort & { de
       yield* files;
     },
     generateFromFile: async () => ({ text: '', usage: {} }),
+    generateFromFiles: async () => ({ text: '', usage: {} }),
   };
 }
 

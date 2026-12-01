@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/index.css';
+@import './tokens.css';
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--terracotta-dark);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sunken: var(--sunken);
+  --color-verified: var(--verified);
+  --color-verified-tint: var(--verified-tint);
+  --color-pending: var(--pending);
+  --color-pending-tint: var(--pending-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --shadow-card: var(--shadow-card);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu',
+    'Noto Sans Gujarati', sans-serif;
+}
+
+@layer base {
+  html {
+    /* rem-based everything so 200% text zoom reflows; never fix heights on text containers. */
+    font-size: 106.25%; /* 17px default: easier for elders and countertop reading */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.55;
+    min-height: 100dvh;
+  }
+  /* Indic scripts need extra line height for matras and conjuncts. */
+  :lang(mr),
+  :lang(hi),
+  :lang(te),
+  :lang(gu) {
+    line-height: 1.75;
+    /* Fraunces is Latin-only: use the platform's Indic fonts, which shape conjuncts correctly. */
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-foreground;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :is(h1, h2, h3):is(:lang(mr), :lang(hi), :lang(te), :lang(gu)) {
+    font-family: var(--font-sans);
+  }
+  a {
+    @apply text-primary-strong underline-offset-4;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--terracotta-tint);
+  }
+}
+
+/* WCAG 2.3.3 / user preference: no motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Paper grain: a very faint texture so large parchment areas don't look flat. */
+.paper {
+  background-image: radial-gradient(rgb(28 25 23 / 0.025) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  @apply sr-only;
+}

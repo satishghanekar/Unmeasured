@@ -8,6 +8,9 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 # Never hardcoded in code (SPEC §9). Change here or override per environment.
+# Phase 1 (non-secret). Secrets: SUPABASE_SERVICE_ROLE_KEY, TURNSTILE_SECRET_KEY via `wrangler secret put`.
+SUPABASE_URL = ""
+APP_ORIGINS = "http://localhost:5173"
 GEMINI_MODEL = "gemini-3.8-flash" # SDK README default as of @google/genai 3.6; confirm before the golden run
 
 [[r2_buckets]]
@@ -22,3 +25,9 @@ crons = ["17 * * * *"] # hourly Gemini orphan sweep
 
 [observability]
 enabled = true
+
+# Phase 2: durable extraction (workers/src/workflows/extractRecipeWorkflow.ts)
+[[workflows]]
+name = "unmeasured-extract-recipe"
+binding = "EXTRACT_WORKFLOW"
+class_name = "ExtractRecipeWorkflow"

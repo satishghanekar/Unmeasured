@@ -1,9 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const FIXTURES = new URL('./fixtures/', import.meta.url).pathname;
+// Avoid the global URL: under jsdom it is jsdom's, which node's fileURLToPath rejects.
+export const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
 export function fixture(name: string): Uint8Array {
   return new Uint8Array(readFileSync(join(FIXTURES, name)));

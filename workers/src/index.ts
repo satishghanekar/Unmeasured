@@ -10,15 +10,18 @@
  *
  * The recorder test page (workers/public) is served as static assets at /.
  *
- * Phase 1 replaces the shared token with Supabase JWKS verification + vault membership.
+ * Phase 1 adds /api/* (api.ts): Supabase JWKS verification, Turnstile on invites,
+ * membership-checked media. /spike/* stays until Phase 0 closes.
  */
+import { handleApi, type ApiEnv } from './api';
+export { ExtractRecipeWorkflow } from './workflows/extractRecipeWorkflow';
 import { detectAudioFormat } from '../../src/media/audioFormat';
 import { sweepGeminiFiles } from './cron/sweepGeminiFiles';
 import { errorResponse } from './lib/errors';
 import { createGeminiPort, type GeminiPort } from './lib/gemini';
 import { GEMINI_FILE_PREFIX, runExtractionSpike, SpikeError } from './spike/extractSpike';
 
-export interface Env {
+export interface Env extends ApiEnv {
   MEDIA: R2Bucket;
   GEMINI_API_KEY: string;
   GEMINI_MODEL: string;
@@ -63,6 +66,7 @@ function requireConfig(env: Env): Response | null {
 export async function handleRequest(req: Request, env: Env, deps: Deps = defaultDeps): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  if (path.startsWith('/api/')) return handleApi(req, env);
   if (!path.startsWith('/spike/')) return errorResponse(404, 'NOT_FOUND', 'Not found');
 
   const isMediaGet = req.method === 'GET' && path.startsWith('/spike/media/');
