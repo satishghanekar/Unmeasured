@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unmeasured · Phase 0 recorder</title>
+  <style>
+    :root { --bg: #FAF6F0; --card: #FFFDF9; --border: #E6DDD0; --text: #1C1917; --muted: #57534E; --accent: #B84A27; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    button { min-height: 44px; padding: 0 14px; margin: 4px 0; border-radius: 8px; border: 1px solid var(--border); background: #fff; font: inherit; }
+    #toggle { min-width: 56px; min-height: 56px; background: var(--accent); color: #fff; border: 0; font-weight: 600; }
+    input[type=password] { width: 100%; min-height: 44px; font: inherit; box-sizing: border-box; }
+    pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; max-height: 60vh; overflow: auto; }
+    small, #caps { color: var(--muted); }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Phase 0 recorder</h1>
+  <section>
+    <label for="token">Spike token</label>
+    <input id="token" type="password" autocomplete="off">
+    <p id="caps"></p>
+  </section>
+  <section>
+    <button id="toggle" aria-pressed="false">Start recording</button>
+    <span id="chunks"></span>
+    <p><small>To test crash recovery: record for 20+ seconds, then kill the tab (iOS: swipe the app away). Reopen this page and use "Recover &amp; play".</small></p>
+    <audio id="player" controls style="width:100%"></audio>
+  </section>
+  <section>
+    <h2>Saved recordings</h2>
+    <ul id="sessions"></ul>
+  </section>
+  <section>
+    <h2>Import a voice note</h2>
+    <p><small>WhatsApp: export chat → attach media, or share the .opus/.ogg file to this device.</small></p>
+    <input id="import" type="file" accept="audio/*,.opus,.ogg">
+  </section>
+  <section>
+    <h2>Log</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script type="module" src="./recorder.js"></script>
+</body>
+</html>
