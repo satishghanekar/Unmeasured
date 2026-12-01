@@ -1,0 +1,24 @@
+# Phase 0 spike Worker. Secrets (GEMINI_API_KEY, SPIKE_TOKEN) are set with
+#   npx wrangler secret put GEMINI_API_KEY --config workers/wrangler.toml
+# and, for local dev, in workers/.dev.vars (see .env.example).
+name = "unmeasured-spike"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Never hardcoded in code (SPEC §9). Change here or override per environment.
+GEMINI_MODEL = "gemini-3.8-flash" # SDK README default as of @google/genai 3.6; confirm before the golden run
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "unmeasured-media-dev"
+
+[assets]
+directory = "./public"
+
+[triggers]
+crons = ["17 * * * *"] # hourly Gemini orphan sweep
+
+[observability]
+enabled = true

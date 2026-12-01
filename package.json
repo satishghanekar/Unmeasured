@@ -1,0 +1,29 @@
+{
+  "name": "unmeasured",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p workers/tsconfig.json && tsc --noEmit -p tests/worker/tsconfig.json",
+    "worker:dev": "npm run spike:build && wrangler dev --config workers/wrangler.toml",
+    "worker:deploy": "npm run spike:build && wrangler deploy --config workers/wrangler.toml",
+    "golden:score": "tsx golden/scripts/score.ts",
+    "golden:run": "tsx golden/scripts/run.ts",
+    "golden:validate": "tsx golden/scripts/validate.ts",
+    "spike:build": "mkdir -p workers/public && cp spike/index.html workers/public/index.html && esbuild spike/recorder.ts --bundle --format=esm --target=es2020,safari15 --outfile=workers/public/recorder.js",
+    "spike:e2e": "node scripts/e2e-crash-recovery.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "zod": "^4.6.7"
+  }
+}

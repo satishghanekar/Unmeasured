@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+.dev.vars
+workers/.dev.vars
+.env
+workers/public/
+# Golden-set audio and model outputs are family recordings: keep them in private R2, not git.
+golden/recipes/*/audio.*
+golden/recipes/*/*.webm
+golden/recipes/*/*.m4a
+golden/recipes/*/*.mp4
+golden/recipes/*/*.ogg
+golden/recipes/*/*.opus
+golden/predictions/

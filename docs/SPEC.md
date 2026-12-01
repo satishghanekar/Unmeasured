@@ -17,8 +17,10 @@
 unmeasured/
 ├── docs/
 │   ├── SPEC.md                     # Single source of truth for engineering
-│   └── Unmeasured_PRD.md           # Product requirements & validation plan
+│   ├── PHASE0.md                   # Phase 0 spike runbook, manual device checklist & results
+│   └── Unmeasured — Final PRD & Implementation Specification.pdf  # Product requirements & validation plan
 ├── .env.example                    # Required env vars & secrets (see §7)
+├── golden/                         # 10-recipe golden set (truth.json per recipe) + scoring gate
 ├── supabase/
 │   └── migrations/                 # Postgres schema, RLS policies, 8 SECURITY DEFINER RPCs
 ├── workers/                        # Cloudflare Workers + Workflows + Cron (Wrangler)
@@ -39,6 +41,7 @@ unmeasured/
 │   │       ├── gemini.ts           # @google/genai client + reserve/settle quota wrapper
 │   │       └── schemas.ts          # Lean Gemini output schema + server truncation helpers
 ├── src/
+│   ├── media/                      # Container sniffing, EBML/Ogg/MP4 readers, WebM->Ogg remux (shared by client & Worker)
 │   ├── db/
 │   │   ├── cache.ts                # Dexie offline cache (keyed by media_id), 5-10s chunks, outbox
 │   │   └── sync.ts                 # Idempotent outbox flusher, "Save for Offline" prefetcher

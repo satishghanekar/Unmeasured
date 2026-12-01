@@ -1,0 +1,44 @@
+{
+  "recipe_id": "example-kanda-poha",
+  "model": "example",
+  "prompt_version": "example",
+  "output": {
+    "title": "Kanda Poha",
+    "original_languages": ["en", "mr"],
+    "story_summary": null,
+    "servings_display": "Serves 2",
+    "prep_ahead": ["Rinse the poha 10 minutes ahead"],
+    "equipment": ["kadhai"],
+    "ingredients": [
+      { "name_original": "pohe", "name_display": "Poha (flattened rice)", "name_source": "spoken", "quantity_original": "two vatis", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": null },
+      { "name_original": "kanda", "name_display": "Onion", "name_source": "spoken", "quantity_original": "one big", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": "finely chopped" },
+      { "name_original": "oil", "name_display": "Oil", "name_source": "spoken", "quantity_original": "two spoons", "quantity_original_source": "spoken", "unit_standard": "tbsp", "unit_source": "inferred", "quantity_standard_value": 2, "source_media_index": 0, "notes": null },
+      { "name_original": "mohari", "name_display": "Mustard seeds", "name_source": "spoken", "quantity_original": "half spoon", "quantity_original_source": "spoken", "unit_standard": "tsp", "unit_source": "inferred", "quantity_standard_value": 0.5, "source_media_index": 0, "notes": null },
+      { "name_original": "kadhipatta", "name_display": "Curry leaves", "name_source": "spoken", "quantity_original": "a sprig", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": null },
+      { "name_original": "mirchi", "name_display": "Green chillies", "name_source": "spoken", "quantity_original": "two", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": 2, "source_media_index": 0, "notes": null },
+      { "name_original": "halad", "name_display": "Turmeric", "name_source": "spoken", "quantity_original": "a pinch", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": null },
+      { "name_original": "salt", "name_display": "Salt", "name_source": "spoken", "quantity_original": "to taste", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": null },
+      { "name_original": "limbu", "name_display": "Lemon", "name_source": "spoken", "quantity_original": "half", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": 0.5, "source_media_index": 0, "notes": null },
+      { "name_original": "kothimbir", "name_display": "Coriander leaves", "name_source": "spoken", "quantity_original": "a handful", "quantity_original_source": "spoken", "unit_standard": null, "unit_source": "spoken", "quantity_standard_value": null, "source_media_index": 0, "notes": null },
+      { "name_original": "peanuts", "name_display": "Peanuts", "name_source": "inferred", "quantity_original": null, "quantity_original_source": "inferred", "unit_standard": null, "unit_source": "inferred", "quantity_standard_value": null, "source_media_index": null, "notes": null }
+    ],
+    "steps": [
+      { "step_number": 1, "instruction_original": "Rinse the pohe and keep aside.", "instruction_display": "Rinse the poha and set aside.", "instruction_source": "spoken", "duration_sec": null, "duration_source": null,
+        "sensory_cues": [ { "type": "texture", "text": "Soft enough to squish a flake between your fingers", "source": "spoken" } ],
+        "audio_media_index": 0, "audio_start_sec": 4, "audio_end_sec": 20, "photo_media_indices": [] },
+      { "step_number": 2, "instruction_original": "Heat oil, add mohari.", "instruction_display": "Heat oil and add mustard seeds.", "instruction_source": "spoken", "duration_sec": null, "duration_source": null,
+        "sensory_cues": [ { "type": "sound", "text": "Mustard seeds splutter", "source": "spoken" } ],
+        "audio_media_index": 0, "audio_start_sec": 20, "audio_end_sec": 35, "photo_media_indices": [] },
+      { "step_number": 3, "instruction_original": "Add kanda and fry.", "instruction_display": "Add onion and fry.", "instruction_source": "spoken", "duration_sec": null, "duration_source": null,
+        "sensory_cues": [ { "type": "visual", "text": "Onion turns pink and see-through, not brown", "source": "spoken" } ],
+        "audio_media_index": 0, "audio_start_sec": 35, "audio_end_sec": 60, "photo_media_indices": [] },
+      { "step_number": 4, "instruction_original": "Add poha, salt, cover and steam.", "instruction_display": "Add poha and salt, cover and steam.", "instruction_source": "spoken", "duration_sec": null, "duration_source": null,
+        "sensory_cues": [],
+        "audio_media_index": 0, "audio_start_sec": 60, "audio_end_sec": 90, "photo_media_indices": [] }
+    ],
+    "clarifying_questions": [
+      { "priority": 1, "target_path": "steps.3.sensory_cues", "gap_type": "missing_sensory_cue", "question": "How do you know the poha is ready after steaming?", "suggested_options": ["By smell", "By time", "By texture"] }
+    ],
+    "additional_gaps": []
+  }
+}

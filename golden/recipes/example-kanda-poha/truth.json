@@ -1,0 +1,53 @@
+{
+  "id": "example-kanda-poha",
+  "language": "en",
+  "example": true,
+  "title": "Kanda poha (format example, not a real recording)",
+  "audio": { "file": null, "source": "chrome_webm", "duration_sec": null, "r2_key": null },
+  "consent": { "obtained": false, "note": "Synthetic example written to demonstrate the labelling format." },
+  "ingredients": [
+    { "id": "poha", "names": ["poha", "pohe", "पोहे", "flattened rice", "beaten rice"], "quantity_spoken": "two vatis" },
+    { "id": "onion", "names": ["onion", "kanda", "कांदा", "pyaz"], "quantity_spoken": "one big" },
+    { "id": "oil", "names": ["oil", "tel", "तेल"], "quantity_spoken": "two spoons" },
+    { "id": "mustard", "names": ["mustard", "mohari", "मोहरी", "rai"], "quantity_spoken": "half spoon" },
+    { "id": "curry-leaves", "names": ["curry leaves", "curry leaf", "kadipatta", "kadhipatta", "कढीपत्ता"], "quantity_spoken": "a sprig" },
+    { "id": "green-chilli", "names": ["green chilli", "green chillies", "green chili", "mirchi", "मिरची"], "quantity_spoken": "two" },
+    { "id": "turmeric", "names": ["turmeric", "haldi", "halad", "हळद"], "quantity_spoken": "a pinch" },
+    { "id": "salt", "names": ["salt", "meeth", "मीठ"], "quantity_spoken": "to taste" },
+    { "id": "sugar", "names": ["sugar", "sakhar", "साखर"], "quantity_spoken": "a little" },
+    { "id": "lemon", "names": ["lemon", "lime", "limbu", "लिंबू"], "quantity_spoken": "half" },
+    { "id": "coriander", "names": ["coriander", "cilantro", "kothimbir", "कोथिंबीर"], "quantity_spoken": "a handful" }
+  ],
+  "sensory_cues": [
+    {
+      "id": "poha-soft",
+      "step_hint": "rinsing the poha",
+      "types": ["texture"],
+      "concepts": [["soft", "mau", "मऊ", "press", "squish"]],
+      "quote": "Rinse it and leave it till it goes soft when you press a flake between your fingers."
+    },
+    {
+      "id": "mustard-splutter",
+      "step_hint": "tempering",
+      "types": ["sound", "visual"],
+      "concepts": [["mustard", "mohari", "मोहरी", "seeds"], ["splutter", "crackle", "pop", "तडतड"]]
+      ,"quote": "Wait for the mustard to splutter before the onion goes in."
+    },
+    {
+      "id": "onion-translucent",
+      "step_hint": "frying onion",
+      "types": ["visual"],
+      "concepts": [["onion", "kanda", "कांदा"], ["translucent", "pink", "soft", "glassy", "gulabi"]],
+      "quote": "Fry the onion until it turns pink and see-through, not brown."
+    },
+    {
+      "id": "steam-aroma",
+      "step_hint": "covering to steam",
+      "types": ["aroma"],
+      "concepts": [["smell", "aroma", "fragrance", "vaas", "वास"]],
+      "quote": "Cover it; when you get the smell of the haldi and curry leaves together, it's done."
+    }
+  ],
+  "labelled_by": "example",
+  "labelled_at": "2026-12-01"
+}
