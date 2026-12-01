@@ -3,7 +3,19 @@
  * Supabase (RLS-scoped, real) or the demo household (in-memory, for previews).
  */
 import type { Role } from '../auth/permissions';
-import type { AiJob, InviteLink, Member, RecipeSummary, VaultSummary } from './types';
+import type {
+  AiJob,
+  DraftWriteResult,
+  FieldPatchResult,
+  InviteLink,
+  Member,
+  PublishResult,
+  RecipeDetail,
+  RecipeSummary,
+  StoredTranslation,
+  VaultSummary,
+} from './types';
+import type { RecipeDraft } from '../schemas/draft';
 import type { UiLang } from '../i18n';
 
 export interface VaultRepo {
@@ -19,4 +31,18 @@ export interface VaultRepo {
   setMemberRole(vaultId: string, userId: string, role: Role): Promise<void>;
   createInvite(vaultId: string, role: Exclude<Role, 'owner'>, turnstileToken: string): Promise<InviteLink>;
   acceptInvite(token: string, turnstileToken: string): Promise<{ vault_id: string; role: Role }>;
+
+  // Phase 3: review, publish, translate
+  getRecipe(recipeId: string): Promise<RecipeDetail | null>;
+  /** save_draft: compare-and-swap on draft_version. A conflict returns the server's draft. */
+  saveDraft(recipeId: string, expectedVersion: number, draft: RecipeDraft): Promise<DraftWriteResult>;
+  /** patch_draft_field: only conflicts if *that* field changed since `expectedHash`. */
+  patchDraftField(recipeId: string, path: string, expectedHash: string, value: unknown): Promise<FieldPatchResult>;
+  publishRecipe(recipeId: string, expectedVersion: number): Promise<PublishResult>;
+  getTranslation(recipeId: string, lang: UiLang, revision: number): Promise<StoredTranslation | null>;
+  /** Worker: translate the published revision (any member, learners included). */
+  translateRecipe(recipeId: string, lang: UiLang): Promise<StoredTranslation>;
+  /** Worker: best-effort romanization of a just-published non-English revision. */
+  romanizeRevision(recipeId: string, revision: number): Promise<void>;
+  fetchMedia(mediaId: string): Promise<Blob>;
 }

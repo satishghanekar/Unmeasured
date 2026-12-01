@@ -1,6 +1,6 @@
 import { ChefHat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Page, PageHeader } from '../components/PageHeader';
 import { Card } from '../components/ui/card';
 
@@ -18,22 +18,6 @@ export function CookPage() {
           {t('nav.vault')}
         </Link>
       </Card>
-    </Page>
-  );
-}
-
-export function RecipePage() {
-  const { t } = useTranslation();
-  const { id } = useParams();
-  return (
-    <Page>
-      <PageHeader title={t('app.name')} />
-      <p className="mt-6 text-muted-foreground" data-recipe-id={id}>
-        {t('recipe.placeholder')}
-      </p>
-      <Link to="/vault" className="mt-4 inline-block font-semibold">
-        ← {t('nav.vault')}
-      </Link>
     </Page>
   );
 }

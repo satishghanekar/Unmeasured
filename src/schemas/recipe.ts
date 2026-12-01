@@ -87,3 +87,4 @@ export type GeminiExtractionOutput = z.infer<typeof GeminiExtractionOutputSchema
 export const geminiExtractionJsonSchema = z.toJSONSchema(GeminiExtractionOutputSchema, {
   target: 'draft-7',
 });
+export type TranslationPayload = z.infer<typeof TranslationPayloadSchema>;

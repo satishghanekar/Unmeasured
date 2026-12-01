@@ -1,5 +1,7 @@
 import type { Role } from '../auth/permissions';
 import type { UiLang } from '../i18n';
+import type { RecipeDraft } from '../schemas/draft';
+import type { TranslationPayload } from '../schemas/recipe';
 
 export interface VaultSummary {
   id: string;
@@ -47,4 +49,47 @@ export interface AiJob {
 export interface InviteLink {
   url: string;
   expires_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3: one recipe, its working draft and its published revision
+// ---------------------------------------------------------------------------
+
+export interface RecipeMediaInfo {
+  id: string;
+  media_type: 'audio_segment' | 'scan_ocr_page' | 'step_photo' | 'consent_audio';
+  mime_type: string;
+  segment_index: number | null;
+  duration_sec: number | null;
+}
+
+export interface PublishedRevision {
+  revision_number: number;
+  snapshot: RecipeDraft;
+  original_romanized: Record<string, unknown> | null;
+}
+
+export interface RecipeDetail {
+  id: string;
+  vault_id: string;
+  title: string;
+  cook_name: string | null;
+  original_languages: string[];
+  lifecycle_status: 'draft' | 'published' | 'archived';
+  current_revision: number;
+  draft_version: number;
+  /** Null until the write-up finishes (and again right after publishing). */
+  draft: RecipeDraft | null;
+  published: PublishedRevision | null;
+  media: RecipeMediaInfo[];
+}
+
+export type DraftWriteResult = { ok: true; draft_version: number } | { ok: false; draft_version: number; draft: RecipeDraft };
+export type FieldPatchResult = { ok: true; draft_version: number } | { ok: false; draft_version: number; current_value: unknown };
+export type PublishResult = { ok: true; revision_number: number; draft_version: number } | { ok: false; draft_version: number; draft: RecipeDraft };
+
+export interface StoredTranslation {
+  target_lang: string;
+  source_revision_number: number;
+  payload: TranslationPayload & { numeric_mismatches?: string[] };
 }

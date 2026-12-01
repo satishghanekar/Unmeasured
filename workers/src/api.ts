@@ -12,6 +12,9 @@ import { acceptInvite, createInvite } from './routes/invites';
 import { getMedia } from './routes/media';
 import { startExtraction, workflowStarter, type WorkflowStarter } from './routes/extract';
 import { putMedia } from './routes/upload';
+import { romanizeRevision, translateRecipe, type AiContext } from './routes/translate';
+import { createGeminiPort } from './lib/gemini';
+import { pricingFromEnv } from './lib/pricing';
 
 export interface ApiEnv {
   MEDIA: R2Bucket;
@@ -22,6 +25,10 @@ export interface ApiEnv {
   /** Comma-separated origins allowed to call /api (the PWA). First one builds invite links. */
   APP_ORIGINS?: string;
   EXTRACT_WORKFLOW?: Workflow;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  GEMINI_INPUT_CENTS_PER_MTOK?: string;
+  GEMINI_OUTPUT_CENTS_PER_MTOK?: string;
 }
 
 export interface ApiDeps {
@@ -30,6 +37,8 @@ export interface ApiDeps {
   turnstileFetch?: typeof fetch;
   now: () => number;
   workflows?: (env: ApiEnv) => WorkflowStarter;
+  /** Gemini for synchronous text calls (translate, romanize). Null when not configured. */
+  ai?: (env: ApiEnv) => AiContext | null;
 }
 
 export const defaultApiDeps: ApiDeps = {
@@ -116,5 +125,16 @@ async function route(req: Request, env: ApiEnv, deps: ApiDeps): Promise<Response
   if (req.method === 'POST' && extract) {
     return startExtraction(decodeURIComponent(extract[1]!), req, { ...ctx, workflows: (deps.workflows ?? ((e) => workflowStarter(e.EXTRACT_WORKFLOW)))(env) });
   }
+  const text = /^\/api\/recipes\/([^/]+)\/(translate|romanize)$/.exec(path);
+  if (req.method === 'POST' && text) {
+    const ai = (deps.ai ?? defaultAi)(env);
+    const id = decodeURIComponent(text[1]!);
+    return text[2] === 'translate' ? translateRecipe(id, req, { ...ctx, ai }) : romanizeRevision(id, req, { ...ctx, ai });
+  }
   return errorResponse(404, 'NOT_FOUND', 'Not found');
+}
+
+function defaultAi(env: ApiEnv): AiContext | null {
+  if (!env.GEMINI_API_KEY || !env.GEMINI_MODEL) return null;
+  return { gemini: createGeminiPort(env.GEMINI_API_KEY), model: env.GEMINI_MODEL, pricing: pricingFromEnv(env) };
 }

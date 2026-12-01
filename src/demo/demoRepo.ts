@@ -4,7 +4,11 @@
  */
 import type { Role } from '../auth/permissions';
 import type { VaultRepo } from '../data/repo';
-import type { AiJob, Member, RecipeSummary, VaultSummary } from '../data/types';
+import type { AiJob, Member, RecipeSummary, StoredTranslation, VaultSummary } from '../data/types';
+import { lookupTerm, termIn } from '../i18n/glossary';
+import { fieldHash } from '../lib/pgJson';
+import type { RecipeDraft } from '../schemas/draft';
+import { sampleDraft, samplePoheRevision } from './sampleDraft';
 import type { UiLang } from '../i18n';
 
 export const DEMO_USER_ID = 'demo-user';
@@ -82,9 +86,9 @@ const RECIPES: DemoRecipe[] = [
     original_languages: ['te', 'en'],
     lifecycle_status: 'draft',
     dietary_tags: ['vegetarian'],
-    allergen_review_status: 'pending',
+    allergen_review_status: null,
     current_revision: 0,
-    updated_at: daysAgo(0.2),
+    updated_at: daysAgo(0.01),
   },
   {
     id: 'r-modak',
@@ -95,9 +99,9 @@ const RECIPES: DemoRecipe[] = [
     original_languages: ['mr'],
     lifecycle_status: 'draft',
     dietary_tags: [],
-    allergen_review_status: null,
+    allergen_review_status: 'pending',
     current_revision: 0,
-    updated_at: daysAgo(0.01),
+    updated_at: daysAgo(0.2),
   },
 ];
 
@@ -107,7 +111,63 @@ const MEMBERS: Member[] = [
   { user_id: 'demo-riya', role: 'learner', display_name: 'Riya', email: null },
 ];
 
-const JOBS: AiJob[] = [{ id: 'j1', recipe_id: 'r-modak', recipe_title: 'उकडीचे मोदक', status: 'processing', updated_at: daysAgo(0.01) }];
+const JOBS: AiJob[] = [{ id: 'j1', recipe_id: 'r-pesarattu', recipe_title: 'పెసరట్టు', status: 'processing', updated_at: daysAgo(0.01) }];
+
+// Full recipe bodies for the Review and Recipe pages (Phase 3).
+interface DemoDetail {
+  draft_version: number;
+  draft: RecipeDraft | null;
+  revisions: Map<number, RecipeDraft>;
+  translations: Map<string, StoredTranslation>;
+}
+const seedDetails = () =>
+  new Map<string, DemoDetail>([
+    ['r-modak', { draft_version: 3, draft: sampleDraft('उकडीचे मोदक'), revisions: new Map(), translations: new Map() }],
+    ['r-kande-pohe', { draft_version: 9, draft: null, revisions: new Map([[2, samplePoheRevision()]]), translations: new Map() }],
+  ]);
+let DETAILS = seedDetails();
+const PRISTINE_RECIPES = structuredClone(RECIPES);
+const PRISTINE_JOBS = structuredClone(JOBS);
+
+/** Tests: put the demo household back the way it started. */
+export function resetDemoData() {
+  RECIPES.splice(0, RECIPES.length, ...structuredClone(PRISTINE_RECIPES));
+  JOBS.splice(0, JOBS.length, ...structuredClone(PRISTINE_JOBS));
+  DETAILS = seedDetails();
+}
+function detailFor(id: string): DemoDetail {
+  let d = DETAILS.get(id);
+  if (!d) {
+    d = { draft_version: 1, draft: null, revisions: new Map(), translations: new Map() };
+    DETAILS.set(id, d);
+  }
+  return d;
+}
+
+/** Demo stand-in for the Worker's translate: titles from the seed data; numbers untouched by construction. */
+function demoTranslate(snapshot: RecipeDraft, lang: UiLang, title: string | undefined, revision: number): StoredTranslation {
+  return {
+    target_lang: lang,
+    source_revision_number: revision,
+    payload: {
+      title: title ?? snapshot.title,
+      story_summary: snapshot.story_summary,
+      prep_ahead: snapshot.prep_ahead,
+      equipment: snapshot.equipment,
+      ingredients: snapshot.ingredients.map((i) => ({
+        id: i.id,
+        name_translated: (() => { const e = lookupTerm(i.name_display); return e ? termIn(e, lang) : i.name_display; })(),
+        quantity_original_display: i.quantity_original,
+        notes_translated: i.notes,
+      })),
+      steps: snapshot.steps.map((st) => ({
+        id: st.id,
+        instruction_translated: st.instruction_display,
+        sensory_cues_translated: st.sensory_cues.map((c) => ({ id: c.id, text: c.text })),
+      })),
+    },
+  };
+}
 
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 
@@ -152,7 +212,12 @@ export function createDemoSyncApi(opts: { stepMs?: number } = {}): import('../db
       }, stepMs);
       setTimeout(() => {
         job.status = 'succeeded';
-        if (recipe) recipe.allergen_review_status = 'pending';
+        if (recipe) {
+          recipe.allergen_review_status = 'pending';
+          const d = detailFor(recipe.id);
+          d.draft = sampleDraft(recipe.title);
+          d.draft_version++;
+        }
         emit();
         setTimeout(() => {
           JOBS.splice(JOBS.indexOf(job), 1);
@@ -203,6 +268,84 @@ export function createDemoRepo(): VaultRepo {
     async acceptInvite() {
       await wait(400);
       return { vault_id: DEMO_VAULT_ID, role: 'learner' };
+    },
+
+    async getRecipe(id) {
+      await wait(60);
+      const r = RECIPES.find((x) => x.id === id);
+      if (!r) return null;
+      const d = detailFor(id);
+      const snap = d.revisions.get(r.current_revision);
+      return {
+        id: r.id,
+        vault_id: DEMO_VAULT_ID,
+        title: r.title,
+        cook_name: r.cook_name,
+        original_languages: r.original_languages,
+        lifecycle_status: r.lifecycle_status,
+        current_revision: r.current_revision,
+        draft_version: d.draft_version,
+        draft: d.draft ? structuredClone(d.draft) : null,
+        published: snap ? { revision_number: r.current_revision, snapshot: structuredClone(snap), original_romanized: null } : null,
+        media: [],
+      };
+    },
+    async saveDraft(id, expected, draft) {
+      await wait(80);
+      const d = detailFor(id);
+      if (d.draft_version !== expected) return { ok: false, draft_version: d.draft_version, draft: structuredClone(d.draft!) };
+      d.draft = structuredClone(draft);
+      d.draft_version++;
+      return { ok: true, draft_version: d.draft_version };
+    },
+    async patchDraftField(id, path, expectedHash, value) {
+      await wait(80);
+      const d = detailFor(id);
+      if (!d.draft) throw new Error('No draft');
+      const parts = path.split('.');
+      const current = parts.reduce<unknown>((o, k) => (o == null ? undefined : (o as Record<string, unknown>)[k]), d.draft);
+      if (fieldHash(current) !== expectedHash) return { ok: false, draft_version: d.draft_version, current_value: current };
+      let o = d.draft as unknown as Record<string, unknown>;
+      for (const k of parts.slice(0, -1)) o = o[k] as Record<string, unknown>;
+      o[parts.at(-1)!] = structuredClone(value);
+      d.draft_version++;
+      return { ok: true, draft_version: d.draft_version };
+    },
+    async publishRecipe(id, expected) {
+      await wait(120);
+      const d = detailFor(id);
+      const r = RECIPES.find((x) => x.id === id)!;
+      if (d.draft_version !== expected) return { ok: false, draft_version: d.draft_version, draft: structuredClone(d.draft!) };
+      if (!d.draft || d.draft.allergen_review_status !== 'confirmed') throw new Error('VALIDATION_FAILED: allergen review is not complete');
+      const rev = r.current_revision + 1;
+      d.revisions.set(rev, structuredClone(d.draft));
+      r.title = d.draft.title || r.title;
+      r.current_revision = rev;
+      r.lifecycle_status = 'published';
+      r.allergen_review_status = 'confirmed';
+      r.dietary_tags = d.draft.dietary_tags;
+      r.updated_at = new Date().toISOString();
+      d.draft = null;
+      d.draft_version++;
+      emit();
+      return { ok: true, revision_number: rev, draft_version: d.draft_version };
+    },
+    async getTranslation(id, lang, revision) {
+      return detailFor(id).translations.get(`${lang}:${revision}`) ?? null;
+    },
+    async translateRecipe(id, lang) {
+      await wait(500);
+      const r = RECIPES.find((x) => x.id === id)!;
+      const d = detailFor(id);
+      const snap = d.revisions.get(r.current_revision);
+      if (!snap) throw new Error('Nothing published to translate');
+      const t = demoTranslate(snap, lang, r.translations[lang], r.current_revision);
+      d.translations.set(`${lang}:${r.current_revision}`, t);
+      return t;
+    },
+    async romanizeRevision() {},
+    async fetchMedia() {
+      throw new Error('No media in demo mode');
     },
   };
 }
