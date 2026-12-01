@@ -1,0 +1,153 @@
+{
+  "app": {
+    "name": "Unmeasured",
+    "tagline": "Recipes the way they were really cooked",
+    "skipToContent": "Skip to main content",
+    "demoBanner": "Demo mode: a sample household. Nothing is saved to the cloud.",
+    "offline": "You're offline. Recipes saved on this device still work.",
+    "updateReady": "A new version is ready.",
+    "update": "Update"
+  },
+  "nav": {
+    "main": "Main",
+    "vault": "Vault",
+    "capture": "Capture",
+    "cook": "Cook",
+    "settings": "Settings"
+  },
+  "vault": {
+    "title": "Family Vault",
+    "seats": "{{used}} of {{max}} seats",
+    "searchLabel": "Search recipes",
+    "searchPlaceholder": "Dish, cook or tag",
+    "filtersLabel": "Show",
+    "filter": {
+      "all": "All",
+      "published": "Published",
+      "drafts": "Drafts",
+      "allergensReviewed": "Allergens checked",
+      "needsReview": "Needs allergen check",
+      "vegetarian": "Vegetarian"
+    },
+    "results_one": "{{count}} recipe",
+    "results_other": "{{count}} recipes",
+    "emptyTitle": "No recipes yet",
+    "emptyBody": "Start with one dish someone in your family makes without measuring.",
+    "emptyLearner": "When your family adds recipes, they'll appear here.",
+    "noResults": "No recipes match. Try another word.",
+    "captureCta": "Capture a recipe",
+    "from": "From {{name}}",
+    "inProgress": "Being written up",
+    "savedOffline": "On this device",
+    "household": "Household",
+    "invite": "Invite family"
+  },
+  "job": {
+    "queued": "Waiting to start",
+    "uploading": "Uploading the recording",
+    "processing": "Writing up the recipe",
+    "retrying": "Trying again",
+    "succeeded": "Ready to review",
+    "failed": "Couldn't write this one up"
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "Published",
+    "allergensReviewed": "Allergens checked",
+    "allergensPending": "Allergens not checked"
+  },
+  "roles": {
+    "owner": "Owner",
+    "contributor": "Contributor",
+    "learner": "Learner",
+    "ownerDesc": "Everything, including inviting family and changing roles.",
+    "contributorDesc": "Records, edits and publishes recipes.",
+    "learnerDesc": "Browses, translates and cooks along. Can't change recipes."
+  },
+  "invite": {
+    "title": "Invite family",
+    "body": "A vault holds up to {{max}} people. Each link works once and expires in 3 days.",
+    "roleLabel": "They will join as",
+    "create": "Create invite link",
+    "creating": "Creating link…",
+    "linkReady": "Invite link ready",
+    "linkLabel": "Invite link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "shareWhatsApp": "Send on WhatsApp",
+    "whatsappText": "Join our family recipe vault on Unmeasured: {{url}}",
+    "seatsFull": "All {{max}} seats are taken or invited.",
+    "joinTitle": "Join a family vault",
+    "joinBody": "Someone in your family invited you to their recipe vault.",
+    "join": "Join vault",
+    "joining": "Joining…",
+    "joined": "You're in. Opening the vault…",
+    "invalid": "This invite link is invalid, expired or already used."
+  },
+  "turnstile": {
+    "label": "Quick check that you're a person",
+    "notConfigured": "Human check is off in this preview."
+  },
+  "auth": {
+    "title": "Welcome to Unmeasured",
+    "body": "Sign in with your email. We'll send you a link, no password needed.",
+    "emailLabel": "Email address",
+    "sendLink": "Email me a sign-in link",
+    "sending": "Sending…",
+    "checkEmail": "Check your email for a sign-in link.",
+    "signedInAs": "Signed in as {{email}}",
+    "signOut": "Sign out",
+    "noVaultTitle": "Start your family vault",
+    "noVaultBody": "Give it a name your family will recognise. You can invite up to 5 more people.",
+    "vaultNameLabel": "Vault name",
+    "vaultNamePlaceholder": "Aaji's Kitchen",
+    "createVault": "Create vault"
+  },
+  "signOut": {
+    "confirmTitle": "Sign out of this device?",
+    "confirmBody": "Recipes saved for offline use will be removed from this device. Everything stays safe in your vault.",
+    "confirm": "Sign out",
+    "blockedTitle": "Some recordings haven't uploaded yet",
+    "blockedBody_one": "{{count}} recording is still only on this device. Signing out now would delete it.",
+    "blockedBody_other": "{{count}} recordings are still only on this device. Signing out now would delete them.",
+    "stay": "Stay signed in",
+    "discard": "Delete them and sign out",
+    "discardConfirm": "I understand these recordings will be lost"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "App language",
+    "languageHelp": "Recipes can still be read in any language.",
+    "members": "Household members",
+    "you": "you",
+    "roleFor": "Role for {{name}}",
+    "previewAs": "Preview as",
+    "previewHelp": "Demo only: see the app the way each role does.",
+    "comingSoon": "Coming soon",
+    "allergyProfile": "Family allergy profile",
+    "utensils": "Utensil calibration",
+    "privacy": "Privacy and consent log",
+    "export": "Download everything",
+    "deletion": "Delete vault or account",
+    "account": "Account"
+  },
+  "capture": {
+    "title": "Capture a recipe",
+    "soon": "Recording arrives in the next update: a cook talking through a dish, WhatsApp voice notes, or a scanned handwritten page.",
+    "learnerBlocked": "Learners can browse and cook. Recording is for contributors and owners."
+  },
+  "cook": {
+    "title": "Cook Mode",
+    "empty": "Open a recipe and tap Start cooking. Your last recipe will open here."
+  },
+  "recipe": {
+    "placeholder": "The full recipe view arrives with the review screen."
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Something went wrong. Please try again."
+  }
+}

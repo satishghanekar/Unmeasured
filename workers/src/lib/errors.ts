@@ -4,11 +4,16 @@ export type ErrorCode =
   | 'QUOTA_EXCEEDED'
   | 'UNAUTHORIZED'
   | 'VALIDATION_FAILED'
-  // Phase 0 spike additions; fold into the shared list when Phase 1 lands.
+  // Additions beyond SPEC §7's four, used by the Worker routes.
   | 'NOT_FOUND'
   | 'UNSUPPORTED_MEDIA'
   | 'PAYLOAD_TOO_LARGE'
-  | 'UPSTREAM_FAILED';
+  | 'UPSTREAM_FAILED'
+  // Phase 1
+  | 'FORBIDDEN'
+  | 'CONFLICT'
+  | 'CAPTCHA_FAILED'
+  | 'CONFIG_MISSING';
 
 export function errorResponse(status: number, code: ErrorCode, message: string, details: Record<string, unknown> = {}): Response {
   return Response.json({ error: { code, message, details } }, { status });

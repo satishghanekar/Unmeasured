@@ -12,3 +12,5 @@ golden/recipes/*/*.mp4
 golden/recipes/*/*.ogg
 golden/recipes/*/*.opus
 golden/predictions/
+dist/
+dev-dist/

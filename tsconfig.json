@@ -1,22 +1,11 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "types": [
-      "node"
-    ]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client", "vite-plugin-pwa/client"],
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] }
   },
-  "include": [
-    "src",
-    "golden",
-    "tests",
-    "spike"
-  ],
-  "exclude": [
-    "tests/worker"
-  ]
+  "include": ["src", "golden", "tests", "spike", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["tests/worker"]
 }

@@ -1,0 +1,181 @@
+{
+  "$comment": "Regional culinary glossary (SPEC §1 src/i18n/glossary). Each entry is one ingredient/technique with its everyday name per language plus common aliases and romanizations. Used to (a) show consistent names when switching language/script, (b) let search match 'halad' to 'haldi', and (c) give the translate step a fixed vocabulary so the model does not drift. Entries are native-speaker reviewable: keep notes short and factual. 'allergen_note' is a REMINDER for human review only; the app never infers allergens from it.",
+  "version": 1,
+  "entries": [
+    {
+      "id": "turmeric",
+      "kind": "ingredient",
+      "en": "turmeric",
+      "mr": "हळद",
+      "hi": "हल्दी",
+      "te": "పసుపు",
+      "gu": "હળદર",
+      "aliases": ["haldi", "halad", "pasupu", "haldar", "manjal"]
+    },
+    {
+      "id": "asafoetida",
+      "kind": "ingredient",
+      "en": "asafoetida",
+      "mr": "हिंग",
+      "hi": "हींग",
+      "te": "ఇంగువ",
+      "gu": "હિંગ",
+      "aliases": ["hing", "heeng", "inguva", "perungayam"],
+      "allergen_note": "Compounded hing is usually cut with wheat flour (gluten). Check the packet."
+    },
+    {
+      "id": "tempering",
+      "kind": "technique",
+      "en": "tempering (hot oil/ghee with spices)",
+      "mr": "फोडणी",
+      "hi": "तड़का",
+      "te": "పోపు",
+      "gu": "વઘાર",
+      "aliases": ["tadka", "tarka", "phodni", "chhaunk", "baghaar", "popu", "talimpu", "vaghar"]
+    },
+    {
+      "id": "mustard_seeds",
+      "kind": "ingredient",
+      "en": "mustard seeds",
+      "mr": "मोहरी",
+      "hi": "राई",
+      "te": "ఆవాలు",
+      "gu": "રાઈ",
+      "aliases": ["rai", "mohari", "avalu", "aavalu", "sarson"],
+      "allergen_note": "Mustard is a listed allergen in this app's family profile."
+    },
+    {
+      "id": "cumin",
+      "kind": "ingredient",
+      "en": "cumin seeds",
+      "mr": "जिरे",
+      "hi": "जीरा",
+      "te": "జీలకర్ర",
+      "gu": "જીરું",
+      "aliases": ["jeera", "jire", "jeelakarra", "jiru", "jeeru"]
+    },
+    {
+      "id": "curry_leaves",
+      "kind": "ingredient",
+      "en": "curry leaves",
+      "mr": "कढीपत्ता",
+      "hi": "कड़ी पत्ता",
+      "te": "కరివేపాకు",
+      "gu": "મીઠો લીમડો",
+      "aliases": ["kadhipatta", "kadi patta", "karivepaku", "limdo", "mitho limdo"]
+    },
+    {
+      "id": "jaggery",
+      "kind": "ingredient",
+      "en": "jaggery",
+      "mr": "गूळ",
+      "hi": "गुड़",
+      "te": "బెల్లం",
+      "gu": "ગોળ",
+      "aliases": ["gul", "gud", "gur", "bellam", "gol"]
+    },
+    {
+      "id": "ghee",
+      "kind": "ingredient",
+      "en": "ghee (clarified butter)",
+      "mr": "तूप",
+      "hi": "घी",
+      "te": "నెయ్యి",
+      "gu": "ઘી",
+      "aliases": ["tup", "toop", "ghee", "neyyi"],
+      "allergen_note": "Ghee is made from milk."
+    },
+    {
+      "id": "tamarind",
+      "kind": "ingredient",
+      "en": "tamarind",
+      "mr": "चिंच",
+      "hi": "इमली",
+      "te": "చింతపండు",
+      "gu": "આમલી",
+      "aliases": ["chinch", "imli", "chintapandu", "amli", "aamli"]
+    },
+    {
+      "id": "fenugreek",
+      "kind": "ingredient",
+      "en": "fenugreek",
+      "mr": "मेथी",
+      "hi": "मेथी",
+      "te": "మెంతులు",
+      "gu": "મેથી",
+      "aliases": ["methi", "menthulu", "menthi"]
+    },
+    {
+      "id": "coriander_leaves",
+      "kind": "ingredient",
+      "en": "coriander leaves",
+      "mr": "कोथिंबीर",
+      "hi": "हरा धनिया",
+      "te": "కొత్తిమీర",
+      "gu": "કોથમીર",
+      "aliases": ["kothimbir", "dhaniya", "kothimeera", "kothmir", "cilantro"]
+    },
+    {
+      "id": "green_chilli",
+      "kind": "ingredient",
+      "en": "green chilli",
+      "mr": "हिरवी मिरची",
+      "hi": "हरी मिर्च",
+      "te": "పచ్చి మిరపకాయ",
+      "gu": "લીલું મરચું",
+      "aliases": ["hirvi mirchi", "hari mirch", "pachi mirapakaya", "lilu marchu"]
+    },
+    {
+      "id": "flattened_rice",
+      "kind": "ingredient",
+      "en": "flattened rice",
+      "mr": "पोहे",
+      "hi": "पोहा",
+      "te": "అటుకులు",
+      "gu": "પૌંઆ",
+      "aliases": ["poha", "pohe", "atukulu", "paua", "aval", "chivda rice"]
+    },
+    {
+      "id": "goda_masala",
+      "kind": "ingredient",
+      "en": "goda masala (Maharashtrian spice blend)",
+      "mr": "गोडा मसाला",
+      "hi": "गोडा मसाला",
+      "te": "గోడా మసాలా",
+      "gu": "ગોડા મસાલો",
+      "aliases": ["goda masala", "kala masala"],
+      "allergen_note": "Family blends often include sesame or coconut. Ask the cook."
+    },
+    {
+      "id": "vati",
+      "kind": "measure",
+      "en": "small bowl (household measure)",
+      "mr": "वाटी",
+      "hi": "कटोरी",
+      "te": "గిన్నె",
+      "gu": "વાટકી",
+      "aliases": ["vati", "vaati", "katori", "ginne", "vatki", "wati"],
+      "note": "Size varies by household. Utensil calibration records the real millilitres."
+    },
+    {
+      "id": "pinch",
+      "kind": "measure",
+      "en": "pinch",
+      "mr": "चिमूटभर",
+      "hi": "चुटकी भर",
+      "te": "చిటికెడు",
+      "gu": "ચપટી",
+      "aliases": ["chimutbhar", "chutki", "chitikedu", "chapti"]
+    },
+    {
+      "id": "andaaz",
+      "kind": "technique",
+      "en": "by eye / to taste (no measuring)",
+      "mr": "अंदाजाने",
+      "hi": "अंदाज़ से",
+      "te": "అంచనాగా",
+      "gu": "અંદાજે",
+      "aliases": ["andaaz", "andaj", "andajane", "anchanaga", "andaje"]
+    }
+  ]
+}
